@@ -479,6 +479,86 @@
         s.no_result = false; s.reason = ''; s.present = [];
         log(db, { kind: 'rezultat', detail: 'Odstranjena oznaka brez rezultata', session_date: s.date });
         return true;
+      },
+
+      // -------------------------------------------------------------- administrator: vpis preteklega termina
+      // Za termine, ki so bili odigrani, preden je bila stran v uporabi (ali pozabljen vpis).
+      // Gostje: v p_guests pridejo z začasnimi negativnimi id-ji (-1, -2 …), ki jih uporabljajo tudi p_crni/p_beli/p_present.
+      admin_add_past_session(db, p) {
+        requireAdmin(p);
+        const date = String(p.p_date || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(date + 'T12:00:00Z'))) fail('Neveljaven datum termina.');
+        if (date >= localDate(now())) fail('Pretekli termin mora imeti datum pred današnjim dnem. Današnji termin zaključiš v razdelku Zaključek termina.');
+        const old = db.sessions[date];
+        const hasData = old && (old.closed || old.cancelled || Object.keys(old.att).length || old.guests.length ||
+          old.teams.crni.length || old.teams.beli.length);
+        if (hasData && !p.p_replace) fail('Za ' + date + ' je termin že shranjen. Potrdi, da ga prepišeš.');
+
+        const kind = p.p_kind === 'friendly' ? 'friendly' : p.p_kind === 'normal' || p.p_kind == null ? 'normal' : fail('Neznana vrsta termina.');
+        const noResult = !!p.p_no_result;
+        const s = blankSession(date);
+        s.kind = kind;
+        if (kind === 'friendly') {
+          s.opponent = cleanName(p.p_opponent, 40);
+          if (!s.opponent) fail('Vpiši ime nasprotnika.');
+        }
+
+        // gostje
+        const tmp = new Map();
+        const guestsIn = Array.isArray(p.p_guests) ? p.p_guests : [];
+        if (guestsIn.length > 30) fail('Preveč gostov.');
+        guestsIn.forEach(g => {
+          const key = Number(g && g.id);
+          const name = cleanName(g && g.name, 30);
+          if (!name) fail('Vpiši ime gosta.');
+          if (!(key < 0) || tmp.has(key)) fail('Neveljaven gost.');
+          if (s.guests.some(x => x.name.toLowerCase() === name.toLowerCase())) fail('Gost ' + name + ' je vpisan dvakrat.');
+          const ng = { id: db.nextId++, name, gk: !!g.gk };
+          s.guests.push(ng); tmp.set(key, ng.id);
+        });
+        const known = new Set(db.players.map(x => x.id));
+        const ids = list => [...new Set((Array.isArray(list) ? list : []).map(Number))].map(id => {
+          if (id < 0) { if (!tmp.has(id)) fail('Neveljaven gost.'); return tmp.get(id); }
+          if (!known.has(id)) fail('Igralca ni na seznamu.');
+          return id;
+        });
+
+        const crni = ids(p.p_crni), beli = ids(p.p_beli);
+        if (crni.some(id => beli.includes(id))) fail('Igralec ne more biti v obeh ekipah.');
+        let present = [...new Set([...ids(p.p_present), ...crni, ...beli])];
+        // gost, ki ni nikjer označen, ne spada v ta termin
+        s.guests = s.guests.filter(g => present.includes(g.id));
+
+        if (kind === 'normal' && !noResult) {
+          const c = goal(p.p_goals_crni), b = goal(p.p_goals_beli);
+          if (c === null || b === null) fail('Vpiši gole obeh ekip.');
+          if (!crni.length || !beli.length) fail('V vsaki ekipi mora biti vsaj en igralec.');
+          s.teams = { crni, beli };
+          s.goals_crni = c; s.goals_beli = b;
+          present = [];
+        } else if (kind === 'friendly' && !noResult) {
+          const u = goal(p.p_goals_us), t = goal(p.p_goals_them);
+          if (u === null || t === null) fail('Vpiši gole obeh ekip.');
+          if (!present.length) fail('Označi vsaj enega igralca, ki je igral.');
+          s.goals_us = u; s.goals_them = t;
+        } else {
+          if (!present.length) fail('Označi vsaj enega igralca, ki je prišel.');
+          s.no_result = true; s.reason = cleanName(p.p_reason, 80);
+          if (kind === 'normal') s.teams = { crni, beli };
+        }
+        if (kind === 'friendly') s.allowed = present.filter(id => known.has(id));
+        s.present = present;
+        [...crni, ...beli, ...present].forEach(id => { if (known.has(id)) s.att[id] = 1; });
+        s.published = kind === 'normal' && (crni.length + beli.length > 0);
+        s.closed = true; s.closed_at = new Date(now()).toISOString();
+        db.sessions[date] = s;
+
+        const n = new Set([...crni, ...beli, ...present]).size;
+        const what = s.no_result ? 'brez rezultata' + (s.reason ? ' (' + s.reason + ')' : '')
+          : kind === 'friendly' ? 'Mi ' + s.goals_us + ' : ' + s.goals_them + ' ' + s.opponent
+          : 'Črni ' + s.goals_crni + ' : ' + s.goals_beli + ' Beli';
+        log(db, { kind: 'rezultat', detail: (hasData ? 'Popravljen pretekli termin: ' : 'Vpisan pretekli termin: ') + what + ' (igralcev ' + n + ')', session_date: date });
+        return true;
       }
     };
 
