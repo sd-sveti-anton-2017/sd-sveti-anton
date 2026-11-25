@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<title>ŠD Sveti Anton</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+  /* Postavitev: široka stran (do 1500 px), na računalniku v dveh stolpcih, na telefonu en stolpec. Temno modra, logotip črno-bel. */
+  :root{
+    --bg:#08111f; --bg2:#0b1830; --card:#0f1d37; --card2:#152a4d; --line:#233d68;
+    --text:#eaf0fb; --muted:#94a6c9; --gray:#26395c;
+    --blue:#2563eb; --blue-hi:#5b8ef8; --blue-ink:#ffffff;
+    --yes:#22c55e; --yes-ink:#04260f; --no:#ef4444; --no-ink:#ffffff;
+    --gk:#f59e0b; --gk-ink:#2b1a00; --gold:#facc15;
+    --font-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+    --font-body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{font-size:17px}
+  @media (min-width:900px){ html{font-size:18px} }
+  @media (min-width:1400px){ html{font-size:19px} }
+  body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.45 var(--font-body)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  .wrap{max-width:1500px;margin:0 auto;padding-block:0 56px;
+        padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  @media (min-width:900px){ .wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))} }
+  h1,h2,h3{font-family:var(--font-display);letter-spacing:.01em;text-wrap:balance}
+  h2{margin:0 0 12px;font-size:1.55rem;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  @media (max-width:600px){ .card{padding:14px} }
+  .stack{display:flex;flex-direction:column;gap:20px}
+  .tag{font-size:.88rem;color:var(--muted)}
+  .pending{color:var(--muted);text-align:center;padding:14px;font-size:1.1rem}
+  hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+
+  /* glava */
+  .top{display:flex;align-items:center;gap:22px;padding:22px 0 14px;flex-wrap:wrap}
+  .top img{width:92px;height:92px;flex:none;border-radius:50%;box-shadow:0 0 0 4px var(--blue),0 8px 30px #0008}
+  .brand{flex:1 1 320px;min-width:0}
+  .brand h1{margin:0;font-size:2.7rem;line-height:1;font-weight:800;text-transform:uppercase}
+  .brand .slot{margin-top:6px;color:var(--muted);font-size:1.08rem}
+  .brand .slot b{color:var(--text);font-weight:600}
+  .next{flex:0 1 auto;text-align:right}
+  .next .eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-hi);font-weight:700}
+  .next .date{font-family:var(--font-display);font-size:1.9rem;font-weight:700;line-height:1.1}
+  .next .meta{color:var(--muted)}
+  .top{position:relative}
+  /* kot desno zgoraj: spremembe + administrator */
+  .corner{align-self:flex-start;display:flex;gap:8px;position:relative}
+  .ibtn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border:1px solid var(--line);
+        font-weight:600;font-size:.95rem;white-space:nowrap}
+  .ibtn svg{width:20px;height:20px;flex:none}
+  .ibtn.on{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+  .ibtn.adm{border-color:var(--blue-hi);color:var(--blue-hi)}
+  .pop{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:min(340px,calc(100vw - 32px));background:var(--card);
+       border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 16px 40px #000b}
+  .pop h3{margin:0 0 10px;font-size:1.25rem}
+  @media (max-width:700px){
+    .top{gap:14px;padding-top:14px}
+    .top img{width:64px;height:64px}
+    .brand{padding-right:104px}
+    .brand h1{font-size:2rem}
+    .next{text-align:left;flex-basis:100%}
+    .next .date{font-size:1.5rem}
+    .corner{position:absolute;top:14px;right:0}
+    .ibtn{padding:10px 11px}
+    .ibtn .lbl{display:none}
+  }
+  .demo{background:#1c2c10;border:1px dashed #6b8a2a;color:#d9ecb0;border-radius:12px;padding:10px 14px;margin:6px 0 4px;
+        display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .demo b{color:#fff}
+
+  /* zavihki */
+  .tabs{display:flex;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;margin-bottom:14px;
+        border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;padding:14px 6px;background:var(--card);border:1px solid var(--line);font-size:1.12rem;font-weight:600;white-space:nowrap}
+  .tabs button.on{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+  @media (max-width:600px){ .tabs{gap:5px} .tabs button{font-size:.95rem;padding:12px 2px} }
+  .subtabs{display:flex;gap:8px;margin-bottom:18px;max-width:720px}
+  .subtabs button{flex:1;padding:11px 6px;background:var(--card);border:1px solid var(--line);font-weight:600}
+  .subtabs button.on{background:var(--card2);border-color:var(--blue-hi);color:var(--blue-hi)}
+  .view{display:none}
+  .view.on{display:block}
+
+  /* gumbi in polja */
+  button{font:inherit;border:0;border-radius:11px;padding:10px 14px;cursor:pointer;color:var(--text);background:var(--gray)}
+  button:hover:not(:disabled){filter:brightness(1.12)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue-hi);outline-offset:2px}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  button.primary{background:var(--blue);color:var(--blue-ink);font-weight:700}
+  button.warn{background:var(--no);color:var(--no-ink)}
+  button.sm{padding:6px 11px;font-size:.88rem}
+  input[type=text],input[type=password],input[type=number],select{font:inherit;padding:11px 12px;border-radius:11px;
+       border:1px solid var(--line);background:var(--bg2);color:var(--text);width:100%}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue-hi)}
+  .inline{display:flex;gap:10px;align-items:center}
+  .inline.wrapit{flex-wrap:wrap}
+  .inline input[type=number]{width:84px;text-align:center;font-size:1.4rem;font-weight:700}
+  details summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+
+  /* obvestilo */
+  .err{position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px);z-index:6;background:#4a1f24;border:1px solid var(--no);border-radius:12px;
+       padding:12px 16px;margin-bottom:14px;display:none;box-shadow:0 6px 20px #0009;font-weight:600}
+  .err.ok{background:#123a2a;border-color:var(--yes)}
+
+  /* prijave */
+  .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;align-items:start}
+  .pgrid > *{min-width:0}
+  .pside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 92px)}
+  @media (max-width:980px){ .pgrid{grid-template-columns:minmax(0,1fr)} .pside{position:static;order:-1} }
+  .deadline{font-weight:700;font-size:1.2rem}
+  .deadline.locked{color:#ff8a8a}
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .counts div{background:var(--card2);border-radius:12px;padding:12px 6px;text-align:center;font-size:.9rem;color:var(--muted)}
+  .counts b{display:block;font-family:var(--font-display);font-size:2.6rem;line-height:1;color:var(--text);margin-bottom:4px}
+  .counts .cy b{color:var(--yes)}
+  .counts .cn b{color:#ff7b7b}
+  .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));column-gap:32px}
+  .row{display:flex;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .row.off{opacity:.55}
+  .row.off .name{color:var(--muted);font-weight:500}
+  .name{flex:1;font-weight:600;font-size:1.18rem;min-width:0;overflow-wrap:anywhere}
+  .name.gk{color:var(--gk)}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--gray);flex:none}
+  .dot.y{background:var(--yes)} .dot.n{background:var(--no)} .dot.y.gk{background:var(--gk)}
+  .row button{padding:10px 16px}
+  @media (max-width:520px){ .row{flex-wrap:wrap} .row .name{flex-basis:calc(100% - 24px)} .row button.yes,.row button.no{flex:1} }
+  button.yes.on{background:var(--yes);color:var(--yes-ink);font-weight:700}
+  button.yes.on.gk{background:var(--gk);color:var(--gk-ink)}
+  button.no.on{background:var(--no);color:var(--no-ink);font-weight:700}
+  button.x{min-width:44px;padding-inline:10px}
+  button.x.on{background:#55678c;color:#fff;font-weight:700}
+
+  /* ekipe */
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:520px){ .teams{gap:10px} }
+  .team{border-radius:14px;padding:16px 18px;min-height:80px;min-width:0}
+  .team h3{margin:0 0 10px;font-size:1.6rem}
+  .team.crni{background:#05070c;border:1px solid #3b4660}
+  .team.beli{background:#f3f5f9;color:#0b1220}
+  .team.neutral{background:var(--card2);border:1px solid var(--line)}
+  .team.opp{background:#2a2410;border:1px solid #6b5a1f}
+  .team ul{margin:0;padding-left:22px;font-size:1.15rem;line-height:1.7}
+  .team li.out{text-decoration:line-through;opacity:.55}
+  .team li.gk{color:var(--gk);font-weight:700}
+  .team.beli li.gk{color:#b45309}
+  .agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin-top:20px}
+  .agrid .span2{grid-column:1/-1}
+  @media (max-width:980px){ .agrid{grid-template-columns:minmax(0,1fr)} }
+  .ahead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+  .ahead h2{margin:0}
+  .friendlycard{border-color:var(--gold)}
+  .cancelcard{border-color:var(--no);background:#2a1418}
+  .cancelcard h2{color:#ff8a7a}
+  .fbox{background:var(--card2);border:1px solid var(--gold);border-radius:14px;padding:14px 16px;font-size:1.1rem}
+  .fbox ul{margin:6px 0 0;padding-left:20px}
+  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 10px}
+  .checks label{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;cursor:pointer}
+  .checks label:hover{background:var(--card2)}
+  .checks label.gk{color:var(--gk)}
+
+  /* razporejanje (povleci in spusti) */
+  .draft{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+  .tbl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .zone{background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:10px;min-height:100px;margin-bottom:14px}
+  .tbl .zone{margin-bottom:0;min-height:280px}
+  .zone.over{border-color:var(--blue-hi);background:#1b3462}
+  .zone .zh{font-weight:700;margin-bottom:10px;padding:8px 10px;border-radius:9px;text-align:center;font-size:1.05rem}
+  .zone.beli .zh{background:#f3f5f9;color:#0b1220}
+  .zone.crni .zh{background:#000;color:#fff;border:1px solid #4b5670}
+  .zone.pool .zh,.zone.other .zh{background:var(--gray);text-align:left;font-size:.95rem}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:11px;
+        padding:8px 10px;margin-bottom:7px;user-select:none;-webkit-user-select:none;cursor:grab}
+  .chip .grip{color:var(--muted);touch-action:none;padding:0 4px;cursor:grab}
+  .chip .cn{flex:1;font-weight:600;min-width:0}
+  .chip.gk{border-color:var(--gk)}
+  .chip.gk .cn{color:var(--gk)}
+  .chip.away{opacity:.6;border-style:dashed}
+  .chip.src{opacity:.3}
+  .chip .mv{padding:3px 10px;font-size:.9rem}
+  .dragghost{position:fixed;z-index:1000;pointer-events:none;opacity:.94;box-shadow:0 8px 22px #000b;margin:0}
+  .empty{color:var(--muted);font-size:.9rem;text-align:center;padding:8px}
+  @media (max-width:760px){ .draft{grid-template-columns:minmax(0,1fr)} .tbl .zone{min-height:150px} }
+
+  /* zgodovina */
+  .hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:20px;align-items:start}
+  .hhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+  .hhead b{font-family:var(--font-display);font-size:1.4rem}
+  .score{font-family:var(--font-display);font-size:2rem;font-weight:700;text-align:center;margin:8px 0 14px}
+  .score .win{color:var(--blue-hi)}
+  .hsel{max-width:560px;margin-bottom:18px}
+  .logrow{display:flex;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:1.05rem}
+  .logrow:last-child{border-bottom:0}
+  .logrow > .tag{flex:none;width:140px;padding-top:2px}
+  .logrow > div{min-width:0}
+  @media (max-width:520px){ .logrow{flex-direction:column;gap:2px} }
+
+  /* lestvica */
+  .tblwrap{overflow-x:auto}
+  table.stat{width:100%;border-collapse:collapse;font-size:1.05rem;font-variant-numeric:tabular-nums}
+  table.stat th,table.stat td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.stat th{color:var(--muted);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+  table.stat td.l,table.stat th.l{text-align:left}
+  table.stat td.l{font-weight:600}
+  table.stat tbody tr:last-child td{border-bottom:0}
+  table.stat tbody tr:hover td{background:var(--card2)}
+  table.stat td.gk{color:var(--gk)}
+  table.stat td.dim{color:var(--muted)}
+  .fb{display:inline-block;min-width:24px;padding:2px 6px;margin:0 1px;border-radius:6px;font-size:.82rem;font-weight:700;color:var(--yes-ink)}
+  .fb.Z{background:var(--yes)} .fb.R{background:#9aa6bd} .fb.P{background:var(--no);color:#fff}
+  .selrow{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .selrow label{display:flex;align-items:center;gap:10px;flex:0 1 360px}
+  .selrow label span{flex:none}
+
+  /* grafi */
+  .chartwrap{overflow-x:auto}
+  .chartwrap svg{display:block}
+  .chartwrap .gl{stroke:var(--line);stroke-width:1}
+  .chartwrap .axl{stroke:#4a6596;stroke-width:1.5}
+  .chartwrap .ax{fill:var(--muted);font-size:13px}
+  .chartwrap .val{fill:var(--text);font-size:13px;font-weight:700}
+  .chartwrap .bar{fill:var(--blue-hi)}
+  .chartwrap .bar.gk{fill:var(--gk)}
+  .trendbox{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+  .trendbox .chartwrap{flex:1 1 420px;min-width:0}
+  .legend{flex:0 0 190px;display:flex;flex-direction:column;gap:3px}
+  .lg{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 8px;border-radius:9px;border:1px solid transparent;user-select:none}
+  .lg .sw{width:13px;height:13px;border-radius:3px;flex:none}
+  .lg .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lg .lp{color:var(--muted);font-size:.85rem}
+  .lg.on{border-color:var(--text);background:var(--card2)}
+  .lg.dim{opacity:.45}
+  .chartwrap .ser.dim{opacity:.14}
+  .chartwrap .ser path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+  .chartwrap .lbl{font-size:13px;font-weight:700}
+  .chartwrap .lead{stroke-width:1;opacity:.6}
+
+  /* potrditveno okno */
+  .modal{position:fixed;inset:0;z-index:50;background:#020611cc;display:flex;align-items:center;justify-content:center;
+         padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:520px;width:100%;box-shadow:0 20px 60px #000c}
+  .modal .msg{white-space:pre-line;font-size:1.08rem;margin-bottom:18px}
+  .modal .btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  @media (prefers-reduced-motion:no-preference){ .modal .box{animation:pop .14s ease-out} @keyframes pop{from{transform:scale(.96);opacity:.6}} }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <img src="logo.png" alt="Grb ŠD Sveti Anton">
+    <div class="brand">
+      <h1>ŠD Sveti Anton</h1>
+      <div class="slot">Vsak <b>petek ob 19:00</b> · Športna hala Radlje ob Dravi</div>
+    </div>
+    <div class="next">
+      <div class="eyebrow" id="whenLabel">Naslednji termin</div>
+      <div class="date" id="when">Nalaganje …</div>
+      <div class="meta" id="whenMeta"></div>
+    </div>
+    <div class="corner">
+      <button class="ibtn" id="t-spremembe" data-tab="spremembe" title="Zadnje spremembe" aria-label="Spremembe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span class="lbl">Spremembe</span>
+      </button>
+      <button class="ibtn" id="btnAdminOpen" title="Administrator" aria-label="Administrator" aria-expanded="false">
+        <svg id="admIcoLock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <svg id="admIcoOk" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="lbl" id="admLbl">Administrator</span>
+      </button>
+      <div class="pop" id="adminPop" hidden>
+        <div id="adminForm">
+          <h3>Vpis administratorja</h3>
+          <div class="inline">
+            <input type="password" id="adminPwInput" placeholder="Geslo" autocomplete="off">
+            <button class="primary" id="btnAdminLogin">Vstopi</button>
+          </div>
+          <div class="tag" style="margin-top:8px">Administrator razporeja ekipe, ureja igralce in vnaša rezultate (zavihek Ekipe).</div>
+        </div>
+        <div id="adminMenu" hidden>
+          <h3>Administrator ✓</h3>
+          <div class="inline wrapit">
+            <button class="primary" id="btnAdminGo">Orodja (Ekipe)</button>
+            <button id="btnLogoutTop">Odjava</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="demo" id="demoBar" hidden></div>
+
+  <nav class="tabs">
+    <button id="t-prijave"   data-tab="prijave">Prijave</button>
+    <button id="t-ekipe"     data-tab="ekipe">Ekipe</button>
+    <button id="t-zgodovina" data-tab="zgodovina">Zgodovina</button>
+  </nav>
+  <div class="err" id="err"></div>
+
+  <!-- ===== 1. ZAVIHEK: PRIJAVE ===== -->
+  <section class="view" id="v-prijave">
+    <div class="pgrid">
+      <div class="card">
+        <div class="hhead"><h2 style="margin:0">Prijave</h2>
+          <span class="tag">Če si pomotoma kliknil, pritisni <b>X</b> in prijava se umakne.</span></div>
+        <div class="plist" id="players"></div>
+      </div>
+      <aside class="pside stack">
+        <div class="card cancelcard" id="cancelInfo" style="display:none"></div>
+        <div class="card friendlycard" id="friendlyInfo" style="display:none"></div>
+        <div class="card">
+          <div class="deadline" id="deadline"></div>
+          <div class="counts">
+            <div class="cy"><b id="cYes">–</b>pridejo</div>
+            <div class="cn"><b id="cNo">–</b>ne pridejo</div>
+            <div><b id="cNone">–</b>brez odgovora</div>
+          </div>
+        </div>
+        <div class="card" id="guestCard">
+          <h2>Gost za ta termin</h2>
+          <div class="tag" style="margin-bottom:10px">Če pripelješ prijatelja, ga dodaj tukaj. Velja samo za ta termin in ni na lestvici.</div>
+          <div class="inline">
+            <input type="text" id="guestName" maxlength="30" placeholder="Ime gosta">
+            <button class="primary" id="btnGuest">Dodaj</button>
+          </div>
+          <label class="tag" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="guestGk"> Gost je vratar 🧤</label>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== 2. ZAVIHEK: EKIPE ===== -->
+  <section class="view" id="v-ekipe">
+    <div class="card">
+      <h2>Ekipe za ta termin</h2>
+      <div id="teams"></div>
+    </div>
+
+
+    <div id="adminPanel" style="display:none">
+      <div class="ahead"><h2>🔧 Administrator</h2><button class="sm" id="btnLogout">Odjava administratorja</button></div>
+      <div class="agrid">
+
+        <!-- razporejanje ekip -->
+        <div class="card span2">
+          <h2>Razporejanje ekip</h2>
+          <div id="cancelNoTeams" class="tag" style="display:none">Termin odpade, zato ekip ne razporejaš in termina ne zaključuješ.</div>
+          <div id="friendlyNoTeams" class="tag" style="display:none">Pri prijateljski tekmi ekip ne razporejaš. Po tekmi vneseš rezultat in označiš, kdo je prišel (v razdelku Zaključek termina).</div>
+          <div id="teamsAdmin">
+            <div class="inline wrapit" style="margin-bottom:14px">
+              <button class="primary" id="btnRandom">🎲 Razporedi naključno</button>
+              <button class="primary" id="btnSave">💾 Shrani ekipe</button>
+              <span class="tag" id="draftState"></span>
+            </div>
+            <div id="draftArea"></div>
+            <div class="tag" style="margin:6px 0 14px">Igralce povleci iz enega stolpca v drugega. Na telefonu povleci za ⠿ ali pritisni ⇄. Ekipe se vidijo šele, ko jih shraniš in objaviš. Odjavljen igralec (❌) se ne šteje za odigrano tekmo, tudi če je v ekipi.</div>
+            <div class="inline wrapit">
+              <button class="primary" id="btnPublish"></button>
+              <button class="warn" id="btnClear">Pobriši ekipe</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- vrsta termina -->
+        <div class="card">
+          <h2>Vrsta termina</h2>
+          <select id="kindSel">
+            <option value="normal">Navaden termin</option>
+            <option value="friendly">🤝 Prijateljska tekma</option>
+            <option value="cancelled">❌ Termin odpade</option>
+          </select>
+          <div id="cancelBox" style="display:none;margin-top:10px">
+            <input type="text" id="cancelReason" maxlength="80" placeholder="Razlog (neobvezno), na primer dvorana zasedena">
+            <div class="tag" style="margin-top:8px">Prijave se zaklenejo, vsi vidijo obvestilo. Prijave in ekipe ostanejo shranjene, zato lahko odpoved prekličeš (izberi Navaden termin ali Prijateljska tekma in shrani). Odpadel termin se ne šteje v zgodovino in statistiko. Naslednji dan se samodejno odprejo prijave za naslednji petek.</div>
+          </div>
+          <div id="friendlyBox" style="display:none;margin-top:10px">
+            <input type="text" id="oppName" maxlength="40" placeholder="Ime nasprotnika">
+            <div class="tag" style="margin:10px 0 6px">Igralci, ki se lahko prijavijo (ostalim se prijava onemogoči):</div>
+            <div class="inline" style="margin-bottom:8px">
+              <button class="sm" id="allowAll">Vsi</button>
+              <button class="sm" id="allowNone">Nihče</button>
+              <span class="tag" id="allowCount"></span>
+            </div>
+            <div class="checks" id="allowList"></div>
+          </div>
+          <div class="inline" style="margin-top:12px">
+            <button class="primary" id="btnKind">Shrani vrsto termina</button>
+            <span class="tag" id="kindState"></span>
+          </div>
+        </div>
+
+        <!-- zaključek termina -->
+        <div class="card">
+          <h2>Zaključek termina</h2>
+          <div id="resNone" class="tag">Termin lahko zaključiš na dan tekme ali kasneje, ko so ekipe razporejene.</div>
+          <div id="resWrap" style="display:none">
+            <select id="resSel"></select>
+            <div class="tag" id="resMeta" style="margin:8px 0"></div>
+
+            <div id="goalsNormal" class="inline" style="margin-top:10px;justify-content:center;font-size:1.15rem;font-weight:600">
+              <span>⚫ Črni</span>
+              <input type="number" min="0" inputmode="numeric" id="resC">
+              <span>:</span>
+              <input type="number" min="0" inputmode="numeric" id="resB">
+              <span>Beli ⚪</span>
+            </div>
+            <div id="goalsFriendly" class="inline" style="margin-top:10px;justify-content:center;display:none;font-size:1.15rem;font-weight:600">
+              <span>Mi</span>
+              <input type="number" min="0" inputmode="numeric" id="resU">
+              <span>:</span>
+              <input type="number" min="0" inputmode="numeric" id="resT">
+              <span id="oppLabel">Nasprotnik</span>
+            </div>
+
+            <div id="presenceBox" style="display:none;margin-top:12px">
+              <div class="tag" id="presTitle" style="margin-bottom:6px">Kdo je prišel?</div>
+              <div class="inline" style="margin-bottom:8px">
+                <button class="sm" id="presAll">Vsi</button>
+                <button class="sm" id="presNone">Nihče</button>
+                <span class="tag" id="presCount"></span>
+              </div>
+              <div class="checks" id="presList"></div>
+            </div>
+            <div id="reasonRow" style="display:none;margin-top:10px">
+              <input type="text" id="nrReason" maxlength="80" placeholder="Razlog (neobvezno), na primer menjave ekip">
+            </div>
+
+            <div class="tag" id="resNote" style="margin:8px 0;display:none"></div>
+            <div class="tag" id="resHint" style="margin:8px 0">Za brisanje rezultata pusti obe polji prazni in pritisni Shrani.</div>
+            <div class="inline wrapit" style="margin-top:10px">
+              <button class="primary" id="btnRes">Shrani rezultat</button>
+              <button id="btnNoRes">Brez rezultata …</button>
+              <button class="primary" id="btnNoResSave">Potrdi: brez rezultata</button>
+              <button id="btnNoResBack">Nazaj</button>
+              <button class="warn" id="btnNoResClear">Odstrani oznako</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- igralci -->
+        <div class="card span2">
+          <h2>Igralci</h2>
+          <div class="inline wrapit" style="max-width:760px">
+            <input type="text" id="newName" maxlength="40" placeholder="Ime in priimek novega igralca" style="flex:1 1 260px;width:auto">
+            <label class="tag" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="newGk"> Vratar 🧤</label>
+            <button class="primary" id="btnAdd">Dodaj igralca</button>
+          </div>
+          <hr>
+          <details>
+            <summary>Urejanje in odstranjevanje igralcev</summary>
+            <div class="tag" style="margin-bottom:8px">Odstranjen igralec izgine s seznama prijav in lestvice. Zgodovina ekip in rezultatov ostane, igralca pa lahko kadarkoli obnoviš.</div>
+            <div class="plist" id="adminPlayers"></div>
+            <div class="tag" style="margin:16px 0 6px"><b>Odstranjeni igralci</b></div>
+            <div class="plist" id="adminRemoved"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. ZAVIHEK: ZGODOVINA IN STATISTIKA ===== -->
+  <section class="view" id="v-zgodovina">
+    <div class="subtabs">
+      <button id="s-termini"  data-sub="termini">Termini</button>
+      <button id="s-lestvica" data-sub="lestvica">Lestvica</button>
+      <button id="s-grafi"    data-sub="grafi">Grafi</button>
+    </div>
+
+    <div id="sub-termini">
+      <select id="histSel" class="hsel"></select>
+      <div id="histList" class="hlist"></div>
+    </div>
+
+    <div id="sub-lestvica" style="display:none">
+      <div class="selrow">
+        <label><span class="tag">Lestvica:</span>
+          <select id="statView">
+            <option value="win">🏆 Zmage</option>
+            <option value="att">✅ Prisotnost</option>
+          </select></label>
+        <label id="sortRow"><span class="tag">Razvrsti po:</span>
+          <select id="statSort">
+            <option value="win">Odstotku zmag</option>
+            <option value="w">Številu zmag</option>
+            <option value="gp">Odigranih tekmah</option>
+          </select></label>
+      </div>
+      <div id="statWrap"></div>
+    </div>
+
+    <div id="sub-grafi" style="display:none">
+      <div class="selrow">
+        <label style="flex-basis:460px"><span class="tag">Graf:</span>
+          <select id="chartSel">
+            <option value="trend">📈 Odstotek zmag skozi termine</option>
+            <option value="win">📊 Odstotek zmag</option>
+            <option value="att">✅ Število prisotnosti</option>
+          </select></label>
+      </div>
+      <div class="card" id="card-trend">
+        <h2>Odstotek zmag skozi termine</h2>
+        <div class="tag" id="chartTrendNote" style="margin-bottom:10px"></div>
+        <div class="trendbox">
+          <div class="chartwrap" id="chartTrend"></div>
+          <div class="legend" id="trendLegend"></div>
+        </div>
+      </div>
+      <div class="card" id="card-win" style="display:none">
+        <h2>Odstotek zmag</h2>
+        <div class="tag" id="chartWinNote" style="margin-bottom:10px"></div>
+        <div class="chartwrap" id="chartWin"></div>
+      </div>
+      <div class="card" id="card-att" style="display:none">
+        <h2>Število prisotnosti</h2>
+        <div class="tag" id="chartAttNote" style="margin-bottom:10px"></div>
+        <div class="chartwrap" id="chartAtt"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. ZAVIHEK: SPREMEMBE ===== -->
+  <section class="view" id="v-spremembe">
+    <div class="card">
+      <div class="hhead"><h2 style="margin:0">Zadnje spremembe</h2><span class="tag">Prikazanih je zadnjih 100 sprememb.</span></div>
+      <div id="logList"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalMsg">
+    <div class="msg" id="modalMsg"></div>
+    <div class="btns">
+      <button id="modalNo">Prekliči</button>
+      <button class="primary" id="modalYes">Potrdi</button>
+    </div>
+  </div>
+</div>
+
+<!--DEMO-->
+<script src="config.js"></script>
+<script>
+// naslov backenda je v config.js
+const API_BASE = (window.SDSA_API_BASE || '').replace(/\/$/, '');
+
+const api = {
+  async rpc(name, params){
+    if(window.SDSA_DEMO) return window.SDSA_DEMO.rpc(name, params);
+    try{
+      const r = await fetch(API_BASE + '/api/' + name, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params || {})
+      });
+      let body = null;
+      try{ body = await r.json(); }catch(e){ body = null; }
+      if(!r.ok || !body || body.error){
+        return { data:null, error:{ message: (body && body.error && body.error.message) || ('Napaka ' + r.status) } };
+      }
+      return { data: body.data, error:null };
+    }catch(e){
+      return { data:null, error:{ message:'Ni povezave s strežnikom. Preveri internet.' } };
+    }
+  }
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } },
+  set(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} },
+  del(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+};
+
+let state = null;       // stanje trenutnega termina
+let hist = null;        // zgodovina terminov
+let stats = null;       // lestvica
+let trend = null;       // podatki po terminih (krivulje)
+let trendSel = null;    // izbran igralec v legendi (poudarek)
+let logData = null;     // dnevnik sprememb
+let adminPw = store.get('adminPw') || null;
+let clockOffset = 0;
+let lockCheckAt = 0;    // kdaj je stran nazadnje preverila zaklep prijav po roku
+let resSig = '';        // podpis obrazca za zaključek termina
+
+// osnutek razporeditve ekip (administrator)
+let draft = { beli: [], crni: [] };
+let draftDirty = false;
+
+// obrazec za vrsto termina (administrator)
+let kindForm = { kind: 'normal', opponent: '', allowed: new Set(), reason: '' };
+let kindDirty = false, kindSig = '', kindPSig = '';
+
+// obrazec za zaključek termina (administrator)
+let closeMode = 'result';     // 'result' | 'noresult'
+let presData = null;          // seznam igralcev za označevanje prisotnih
+let presChecked = new Set();  // označeni prisotni
+
+const TABS = ['prijave', 'ekipe', 'zgodovina', 'spremembe'];
+const SUBS = ['termini', 'lestvica', 'grafi'];
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'prijave';
+let sub = 'termini';
+
+let errT = null;
+function showError(msg, ok){
+  const e = $('err');
+  if(!msg){ e.style.display = 'none'; return; }
+  e.textContent = msg;
+  e.className = 'err' + (ok ? ' ok' : '');
+  e.style.display = 'block';
+  clearTimeout(errT);
+  errT = setTimeout(() => { e.style.display = 'none'; }, 7000);
+}
+
+// potrditveno okno (namesto brskalnikovega confirm)
+let modalBusy = false;
+function ask(msg, okText, danger){
+  return new Promise(resolve => {
+    modalBusy = true;
+    $('modalMsg').textContent = msg;
+    $('modalYes').textContent = okText || 'Potrdi';
+    $('modalYes').className = danger ? 'warn' : 'primary';
+    $('modal').hidden = false;
+    $('modalYes').focus();
+    const done = v => {
+      $('modal').hidden = true; modalBusy = false;
+      $('modalYes').onclick = $('modalNo').onclick = null;
+      document.removeEventListener('keydown', key);
+      resolve(v);
+    };
+    const key = e => { if(e.key === 'Escape') done(false); };
+    $('modalYes').onclick = () => done(true);
+    $('modalNo').onclick = () => done(false);
+    document.addEventListener('keydown', key);
+  });
+}
+
+function fmtDate(d){
+  return new Date(d + 'T12:00:00').toLocaleDateString('sl-SI',
+    { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+function fmtShort(d){
+  return new Date(d + 'T12:00:00').toLocaleDateString('sl-SI',
+    { weekday:'short', day:'numeric', month:'numeric', year:'numeric' });
+}
+const nameOf = p => (p.gk ? '🧤 ' : '') + esc(p.name) + (p.guest ? ' (gost)' : '');
+const isAllowed = p => p.allowed !== false;
+
+// ---------------------------------------------------------------- zavihki
+function loadSubData(){
+  if(sub === 'lestvica' || sub === 'grafi') loadStats();
+  if(sub === 'grafi') loadTrend();
+}
+function showTab(t){
+  tab = t;
+  if(location.hash.slice(1) !== t) location.hash = t;
+  TABS.forEach(x => {
+    $('v-' + x).classList.toggle('on', x === t);
+    $('t-' + x).classList.toggle('on', x === t);
+  });
+  if(t === 'zgodovina'){ loadHistory(); loadSubData(); }
+  if(t === 'spremembe') loadLog();
+  if(t === 'ekipe' && state && state.is_admin) loadHistory();
+}
+function showSub(s){
+  sub = s;
+  SUBS.forEach(x => {
+    $('sub-' + x).style.display = x === s ? 'block' : 'none';
+    $('s-' + x).classList.toggle('on', x === s);
+  });
+  loadSubData();
+}
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if(TABS.includes(h) && h !== tab) showTab(h);
+});
+
+// ---------------------------------------------------------------- nalaganje
+async function load(){
+  // brezplačen Render strežnik po nekaj minutah mirovanja zaspi; prvo nalaganje traja do ene minute
+  const slow = state ? null : setTimeout(() => { if(!state) $('when').textContent = 'Strežnik se zbuja, počakaj do 1 minute …'; }, 4000);
+  const { data, error } = await api.rpc('get_state', { p_password: adminPw });
+  clearTimeout(slow);
+  if(error){ showError('Napaka pri nalaganju: ' + error.message); return; }
+  state = data;
+  clockOffset = new Date(state.server_now).getTime() - Date.now();
+  if(adminPw && !state.is_admin){
+    adminPw = null; store.del('adminPw');
+    showError('Napačno administratorsko geslo.');
+  }
+  render();
+  if(state.is_admin && hist === null) loadHistory();
+}
+
+async function loadHistory(){
+  const { data, error } = await api.rpc('get_history', {});
+  if(error){ showError('Napaka pri nalaganju zgodovine: ' + error.message); return; }
+  hist = data || [];
+  renderHistory();
+  renderResultForm();
+}
+
+async function loadStats(){
+  const { data, error } = await api.rpc('get_stats', {});
+  if(error){ showError('Napaka pri nalaganju lestvice: ' + error.message); return; }
+  stats = data;
+  renderStats();
+  renderCharts();
+}
+
+async function loadTrend(){
+  const { data, error } = await api.rpc('get_trend', {});
+  if(error){
+    trend = null;
+    $('chartTrendNote').textContent = '';
+    $('trendLegend').innerHTML = '';
+    $('chartTrend').innerHTML = '<div class="pending">Tega grafa trenutno ni mogoče prikazati (' + esc(error.message) + ').</div>';
+    return;
+  }
+  trend = data;
+  renderTrend();
+}
+
+async function loadLog(){
+  const { data, error } = await api.rpc('get_log', {});
+  if(error){ showError('Napaka pri nalaganju sprememb: ' + error.message); return; }
+  logData = data || [];
+  renderLog();
+}
+
+// ---------------------------------------------------------------- prikaz: prijave + ekipe
+function render(){
+  if(!state) return;
+  const ps = state.players;
+  const isAdm = state.is_admin;
+  const cx = !!state.cancelled;
+  const locked = (state.locked || cx) && !isAdm;
+  const fr = state.kind === 'friendly';
+
+  $('whenLabel').textContent = state.session_today ? 'Današnji termin' : 'Naslednji termin';
+  $('when').textContent = fmtDate(state.session_date);
+  $('whenMeta').textContent = 'ob ' + state.start_label
+    + (cx ? ' · ❌ ODPADE' : (fr ? ' · 🤝 prijateljska tekma' : ' · prijave do ' + state.deadline_label));
+
+  $('cancelInfo').style.display = cx ? 'block' : 'none';
+  if(cx){
+    $('cancelInfo').innerHTML = '<h2>❌ Termin odpade</h2><div>' + esc(fmtDate(state.session_date)) + ' ne igramo.'
+      + (state.cancel_reason ? ' Razlog: <b>' + esc(state.cancel_reason) + '</b>' : '') + '</div>'
+      + '<div class="tag" style="margin-top:6px">Prijave so zaklenjene. Prijave za naslednji petek se odprejo naslednji dan.</div>';
+  }
+
+  const pl  = ps.filter(isAllowed);
+  const yes = pl.filter(p => p.status === 1).length;
+  const no  = pl.filter(p => p.status === 0).length;
+  $('cYes').textContent = yes; $('cNo').textContent = no; $('cNone').textContent = pl.length - yes - no;
+
+  $('friendlyInfo').style.display = (fr && !cx) ? 'block' : 'none';
+  if(fr && !cx){
+    $('friendlyInfo').innerHTML = '<h2>🤝 Prijateljska tekma</h2><div style="font-size:1.1rem">Proti: <b>' + esc(state.opponent || '') + '</b></div>'
+      + '<div class="tag" style="margin-top:6px">Prijavijo se lahko samo izbrani igralci. Ostali so označeni z "Ni na seznamu".</div>';
+  }
+  $('guestCard').style.display = (fr || cx) ? 'none' : 'block';
+
+  // vrstni red: na vrhu tisti, ki še niso odgovorili; pri prijateljski tekmi so izločeni na dnu
+  const rank = p => !isAllowed(p) ? 2 : (!p.guest && (p.status === null || p.status === undefined)) ? 0 : 1;
+  const list = ps.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p);
+  $('players').innerHTML = list.length ? list.map(p => {
+    const gk = p.gk ? ' gk' : '';
+    if(!isAllowed(p)){
+      return `
+      <div class="row off">
+        <span class="dot"></span>
+        <span class="name">${nameOf(p)}</span>
+        <span class="tag">Ni na seznamu</span>
+      </div>`;
+    }
+    if(p.guest){
+      return `
+      <div class="row">
+        <span class="dot y${gk}"></span>
+        <span class="name${gk}">${nameOf(p)}</span>
+        <button class="gdel" data-gid="${p.id}" title="Odstrani gosta" ${locked?'disabled':''}>🗑 Odstrani</button>
+      </div>`;
+    }
+    const none = p.status === null || p.status === undefined;
+    return `
+    <div class="row">
+      <span class="dot ${p.status===1?'y':p.status===0?'n':''}${gk}"></span>
+      <span class="name${gk}">${nameOf(p)}</span>
+      <button class="yes${gk} ${p.status===1?'on':''}" data-id="${p.id}" data-s="1" ${locked?'disabled':''}>Pridem</button>
+      <button class="no ${p.status===0?'on':''}"  data-id="${p.id}" data-s="0" ${locked?'disabled':''}>Ne pridem</button>
+      <button class="x ${none?'on':''}" data-id="${p.id}" data-s="x" title="Razveljavi (brez odgovora)" ${locked?'disabled':''}>X</button>
+    </div>`;
+  }).join('') : '<div class="pending">Ni še igralcev. Administrator jih doda v zavihku Ekipe.</div>';
+  $('btnGuest').disabled = locked;
+  $('guestName').disabled = locked;
+
+  if(cx){
+    $('teams').innerHTML = '<div class="pending">❌ Termin odpade' + (state.cancel_reason ? ' (' + esc(state.cancel_reason) + ')' : '') + '</div>';
+  } else if(fr){
+    const going = ps.filter(p => isAllowed(p) && p.status === 1);
+    $('teams').innerHTML = '<div class="fbox"><div>🤝 Prijateljska tekma proti <b>' + esc(state.opponent || '') + '</b></div>'
+      + '<div class="tag" style="margin:8px 0 6px">Ekip ne razporejamo. Prijavljeni (' + going.length + '):</div>'
+      + (going.length ? '<ul>' + going.map(p => '<li>' + nameOf(p) + '</li>').join('') + '</ul>' : '<div class="tag">Še nihče.</div>')
+      + '</div>';
+  } else {
+    const crni = ps.filter(p => p.team === 'crni');
+    const beli = ps.filter(p => p.team === 'beli');
+    const li = p => `<li class="${p.status===0?'out':''}${p.gk?' gk':''}">${nameOf(p)}</li>`;
+    $('teams').innerHTML = state.teams_published
+      ? `<div class="teams">
+           <div class="team crni"><h3>⚫ Črni (${crni.length})</h3><ul>${crni.map(li).join('')}</ul></div>
+           <div class="team beli"><h3>⚪ Beli (${beli.length})</h3><ul>${beli.map(li).join('')}</ul></div>
+         </div>`
+      : `<div class="pending">Ekipe še v nastajanju</div>`
+        + (isAdm ? `<div class="tag" style="text-align:center">(Ti jih vidiš in razporejaš v administratorskem delu spodaj.)</div>` : '');
+  }
+
+  $('btnAdminOpen').classList.toggle('adm', isAdm);
+  $('admIcoLock').style.display = isAdm ? 'none' : ''; $('admIcoOk').style.display = isAdm ? '' : 'none';
+  $('admLbl').textContent = isAdm ? 'Administrator ✓' : 'Administrator';
+  $('adminForm').hidden = isAdm; $('adminMenu').hidden = !isAdm;
+  $('adminPanel').style.display = isAdm ? 'block' : 'none';
+  if(isAdm){
+    syncKind();
+    $('teamsAdmin').style.display = (fr || cx) ? 'none' : 'block';
+    $('friendlyNoTeams').style.display = (fr && !cx) ? 'block' : 'none';
+    $('cancelNoTeams').style.display = cx ? 'block' : 'none';
+    if(!fr && !cx){
+      syncDraft();
+      if(!isDragging()) renderDraft();
+      $('btnPublish').textContent = state.teams_published ? 'Skrij ekipe (nazaj v nastajanje)' : '📣 Objavi ekipe';
+    }
+
+    $('adminPlayers').innerHTML = ps.filter(p => !p.guest).map(p => `
+      <div class="row">
+        <span class="name${p.gk?' gk':''}">${nameOf(p)}</span>
+        <button class="sm" data-gk="${p.id}">${p.gk ? 'Ni vratar' : '🧤 Vratar'}</button>
+        <button class="sm warn" data-id="${p.id}">Odstrani</button>
+      </div>`).join('') || '<div class="tag">Ni igralcev.</div>';
+    const removed = state.removed || [];
+    $('adminRemoved').innerHTML = removed.length
+      ? removed.map(p => `
+        <div class="row">
+          <span class="name">${esc(p.name)}</span>
+          <button class="sm primary" data-id="${p.id}">↩ Obnovi</button>
+        </div>`).join('')
+      : '<div class="tag">Ni odstranjenih igralcev.</div>';
+    renderResultForm();
+  }
+  tick();
+}
+
+function tick(){
+  if(!state) return;
+  const now = Date.now() + clockOffset;
+  const dl  = new Date(state.deadline).getTime();
+  const el  = $('deadline');
+  const diff = dl - now;
+  if(state.cancelled){
+    el.textContent = '❌ Termin odpade, prijave so zaklenjene';
+    el.classList.add('locked');
+  } else if(diff <= 0){
+    el.textContent = state.is_admin ? '🔒 Prijave so zaprte (ti jih lahko še spreminjaš)' : '🔒 Prijave so zaprte';
+    el.classList.add('locked');
+    // strežnik še ni potrdil zaklepa: vprašaj ga največ vsakih 10 sekund
+    if(!state.locked && Date.now() - lockCheckAt > 10000){ lockCheckAt = Date.now(); load(); }
+  } else {
+    const d = Math.floor(diff/864e5), h = Math.floor(diff%864e5/36e5), m = Math.floor(diff%36e5/6e4), s = Math.floor(diff%6e4/1e3);
+    const parts = [];
+    if(d) parts.push(d + ' d'); if(d||h) parts.push(h + ' h'); parts.push(m + ' min'); if(!d && !h) parts.push(s + ' s');
+    el.textContent = 'Prijava do ' + state.deadline_label + ' · še ' + parts.join(' ');
+    el.classList.remove('locked');
+  }
+}
+
+// ---------------------------------------------------------------- vrsta termina (administrator)
+function kindSrv(){
+  const fr = state.kind === 'friendly';
+  return {
+    kind: state.cancelled ? 'cancelled' : (state.kind || 'normal'),
+    opponent: fr ? (state.opponent || '') : '',
+    allowed: fr ? state.players.filter(p => !p.guest && isAllowed(p)).map(p => p.id).sort((a, b) => a - b) : [],
+    reason: state.cancelled ? (state.cancel_reason || '') : ''
+  };
+}
+function syncKind(){
+  const srv = kindSrv();
+  const sig = JSON.stringify(srv);
+  const psig = state.players.filter(p => !p.guest).map(p => p.id).join(',');
+  let need = false;
+  if(sig !== kindSig && !kindDirty){
+    kindForm = { kind: srv.kind, opponent: srv.opponent, allowed: new Set(srv.allowed), reason: srv.reason };
+    kindSig = sig; need = true;
+  }
+  if(psig !== kindPSig){ kindPSig = psig; need = true; }
+  if(need) renderKindForm();
+}
+function renderKindForm(){
+  const regs = state.players.filter(p => !p.guest);
+  $('kindSel').value = kindForm.kind;
+  $('oppName').value = kindForm.opponent;
+  $('friendlyBox').style.display = kindForm.kind === 'friendly' ? 'block' : 'none';
+  $('cancelBox').style.display = kindForm.kind === 'cancelled' ? 'block' : 'none';
+  $('cancelReason').value = kindForm.reason || '';
+  $('allowList').innerHTML = regs.map(p =>
+    `<label class="${p.gk ? 'gk' : ''}"><input type="checkbox" data-id="${p.id}" ${kindForm.allowed.has(p.id) ? 'checked' : ''}> ${p.gk ? '🧤 ' : ''}${esc(p.name)}</label>`
+  ).join('');
+  $('allowCount').textContent = 'Izbranih: ' + kindForm.allowed.size;
+  $('kindState').textContent = kindDirty ? '● Neshranjeno' : '';
+}
+function kindTouched(){
+  kindDirty = true;
+  $('allowCount').textContent = 'Izbranih: ' + kindForm.allowed.size;
+  $('kindState').textContent = '● Neshranjeno';
+}
+async function saveKind(){
+  const f = kindForm;
+  const wasC = !!state.cancelled;
+
+  if(f.kind === 'cancelled'){
+    const r = (f.reason || '').trim();
+    if(wasC && r === (state.cancel_reason || '')){
+      kindDirty = false; renderKindForm();
+      showError('Termin je že označen, da odpade.', true);
+      return;
+    }
+    if(!wasC && !await ask('Termin ' + fmtDate(state.session_date) + ' ODPADE?\n\nPrijave se zaklenejo in vsi bodo videli obvestilo. Prijave in ekipe ostanejo shranjene, zato lahko odpoved kasneje prekličeš.', 'Termin odpade', true)) return;
+    const ok = await rpc('admin_set_cancelled', { p_password: adminPw, p_reason: r || null });
+    if(ok){
+      kindDirty = false; kindSig = '';
+      syncKind();
+      showError(wasC ? 'Razlog posodobljen ✅' : 'Termin odpade ✅ Vsi vidijo obvestilo.', true);
+    }
+    return;
+  }
+
+  if(f.kind === 'friendly'){
+    const opp = f.opponent.trim();
+    if(!opp){ showError('Vpiši ime nasprotnika.'); return; }
+    if(!f.allowed.size){ showError('Izberi vsaj enega igralca, ki se lahko prijavi.'); return; }
+    const removed = state.players.filter(p => !p.guest && p.status === 1 && !f.allowed.has(p.id)).length;
+    const guests  = state.players.filter(p => p.guest).length;
+    const hasTeams = state.players.some(p => p.team);
+    let msg = (wasC ? 'Odpoved termina bo preklicana.\n' : '')
+            + 'Termin bo prijateljska tekma proti ' + opp + '.\n\nPrijavijo se lahko samo izbrani igralci (' + f.allowed.size + ').';
+    if(removed)  msg += '\nPrijave drugih igralcev (' + removed + ') bodo izbrisane.';
+    if(guests)   msg += '\nGostje (' + guests + ') bodo odstranjeni.';
+    if(hasTeams) msg += '\nRazporeditev ekip bo izbrisana.';
+    if(!await ask(msg)) return;
+  } else if(state.kind === 'friendly'){
+    if(!await ask((wasC ? 'Odpoved termina bo preklicana.\n' : '')
+      + 'Termin vrnem med navadne?\n\nSeznam dovoljenih igralcev se izbriše. Prijave ostanejo, gostje pa so bili ob izbiri prijateljske tekme že odstranjeni.')) return;
+  } else if(wasC){
+    if(!await ask('Prekličem odpoved?\n\nTermin bo spet navaden in prijave se odprejo. Prejšnje prijave in ekipe ostanejo.')) return;
+  } else {
+    kindDirty = false; renderKindForm();
+    showError('Termin je že navaden, nič ni treba shraniti.', true);
+    return;
+  }
+  const ok = await rpc('admin_set_kind', {
+    p_password: adminPw, p_kind: f.kind,
+    p_opponent: f.kind === 'friendly' ? f.opponent.trim() : null,
+    p_allowed: f.kind === 'friendly' ? [...f.allowed] : []
+  });
+  if(ok){
+    kindDirty = false; kindSig = ''; draftDirty = false;
+    syncKind();
+    showError(f.kind === 'friendly' ? 'Termin je prijateljska tekma ✅'
+      : (wasC ? 'Odpoved preklicana, termin je spet navaden ✅' : 'Termin je spet navaden ✅'), true);
+  }
+}
+
+// ---------------------------------------------------------------- razporejanje ekip
+function shuffle(a){
+  const r = [...a];
+  for(let i = r.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+// players: [{id, gk}] – vsi, ki pridejo. Vratarja gresta vsak v svojo ekipo, ostali se razdelijo čim bolj enakomerno.
+function randomSplit(players){
+  const beli = [], crni = [];
+  const gks  = shuffle(players.filter(p => p.gk));
+  const rest = shuffle(players.filter(p => !p.gk));
+  const first  = Math.random() < 0.5 ? beli : crni;
+  const second = first === beli ? crni : beli;
+  gks.forEach((p, i) => { (i % 2 === 0 ? first : second).push(p.id); });
+  rest.forEach(p => {
+    let target;
+    if(beli.length < crni.length) target = beli;
+    else if(crni.length < beli.length) target = crni;
+    else target = Math.random() < 0.5 ? beli : crni;
+    target.push(p.id);
+  });
+  return { beli: shuffle(beli), crni: shuffle(crni) };
+}
+
+function syncDraft(){
+  const ids = new Set(state.players.map(p => p.id));
+  if(!draftDirty){
+    draft.beli = state.players.filter(p => p.team === 'beli').map(p => p.id);
+    draft.crni = state.players.filter(p => p.team === 'crni').map(p => p.id);
+  } else {
+    draft.beli = draft.beli.filter(id => ids.has(id));
+    draft.crni = draft.crni.filter(id => ids.has(id));
+  }
+}
+
+function moveTo(id, zone, beforeId){
+  draft.beli = draft.beli.filter(x => x !== id);
+  draft.crni = draft.crni.filter(x => x !== id);
+  if(zone === 'beli' || zone === 'crni'){
+    const arr = draft[zone];
+    const i = (beforeId !== null && beforeId !== undefined) ? arr.indexOf(beforeId) : -1;
+    if(i >= 0) arr.splice(i, 0, id); else arr.push(id);
+  }
+  draftDirty = true;
+  renderDraft();
+}
+
+function chipHtml(id){
+  const p = state.players.find(x => x.id === id);
+  if(!p) return '';
+  const cls = 'chip' + (p.gk ? ' gk' : '') + (p.status !== 1 ? ' away' : '');
+  const title = p.status === 0 ? 'Ta igralec je odjavljen' : (p.status !== 1 ? 'Ta igralec še ni potrdil' : '');
+  return `<div class="${cls}" data-id="${p.id}" title="${title}">
+    <span class="grip">⠿</span><span class="cn">${nameOf(p)}</span>
+    <button class="mv" title="Prestavi v drugo ekipo">⇄</button></div>`;
+}
+
+function renderDraft(){
+  if(!state) return;
+  const inTeam = new Set([...draft.beli, ...draft.crni]);
+  const pool  = state.players.filter(p => p.status === 1 && !inTeam.has(p.id)).map(p => p.id);
+  const other = state.players.filter(p => p.status !== 1 && !inTeam.has(p.id)).map(p => p.id);
+  const empty = txt => `<div class="empty">${txt}</div>`;
+
+  $('draftArea').innerHTML = `
+    <div class="draft">
+      <div>
+        <div class="zone pool" data-zone="pool">
+          <div class="zh">Pridejo, brez ekipe (${pool.length})</div>
+          ${pool.map(chipHtml).join('') || empty('Vsi so razporejeni')}
+        </div>
+        <div class="zone other" data-zone="other">
+          <div class="zh">Ostali igralci (${other.length})</div>
+          ${other.map(chipHtml).join('') || empty('–')}
+        </div>
+      </div>
+      <div class="tbl">
+        <div class="zone crni" data-zone="crni">
+          <div class="zh">⚫ Črni (${draft.crni.length})</div>
+          ${draft.crni.map(chipHtml).join('') || empty('Povleci sem')}
+        </div>
+        <div class="zone beli" data-zone="beli">
+          <div class="zh">⚪ Beli (${draft.beli.length})</div>
+          ${draft.beli.map(chipHtml).join('') || empty('Povleci sem')}
+        </div>
+      </div>
+    </div>`;
+  $('draftState').textContent = draftDirty ? '● Neshranjene spremembe' : '';
+}
+
+async function saveTeams(){
+  const { error } = await api.rpc('admin_set_teams', { p_password: adminPw, p_crni: draft.crni, p_beli: draft.beli });
+  if(error){ showError(error.message); return false; }
+  draftDirty = false;
+  showError('Ekipe shranjene ✅', true);
+  await load();
+  return true;
+}
+
+// ---- povleci in spusti (miška + dotik)
+let drag = null;
+function isDragging(){ return !!(drag && drag.active); }
+
+function onDown(e){
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  if(e.target.closest('.mv')) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  if(e.pointerType !== 'mouse' && !e.target.closest('.grip')) return;   // na telefonu vlečeš za ⠿
+  if(e.pointerType === 'mouse') e.preventDefault();
+  drag = { id: +chip.dataset.id, chip, x: e.clientX, y: e.clientY, active: false, ghost: null };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+}
+function onMove(e){
+  if(!drag) return;
+  if(!drag.active){
+    if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.active = true;
+    const g = drag.chip.cloneNode(true);
+    g.classList.add('dragghost');
+    g.style.width = drag.chip.offsetWidth + 'px';
+    document.body.appendChild(g);
+    drag.ghost = g;
+    drag.chip.classList.add('src');
+  }
+  drag.ghost.style.left = (e.clientX - 24) + 'px';
+  drag.ghost.style.top  = (e.clientY - 18) + 'px';
+  document.querySelectorAll('.zone.over').forEach(z => z.classList.remove('over'));
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const z = el ? el.closest('.zone') : null;
+  if(z) z.classList.add('over');
+  if(e.cancelable) e.preventDefault();
+}
+function endDrag(){
+  window.removeEventListener('pointermove', onMove);
+  window.removeEventListener('pointerup', onUp);
+  window.removeEventListener('pointercancel', onCancel);
+  if(drag && drag.ghost) drag.ghost.remove();
+  document.querySelectorAll('.zone.over').forEach(z => z.classList.remove('over'));
+  const d = drag; drag = null; return d;
+}
+function onUp(e){
+  if(!drag) return;
+  let zone = null, beforeId = null;
+  if(drag.active){
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const z = el ? el.closest('.zone') : null;
+    if(z){
+      zone = z.dataset.zone;
+      const c = el.closest('.chip');
+      if(c && +c.dataset.id !== drag.id) beforeId = +c.dataset.id;
+    }
+  }
+  const d = endDrag();
+  if(d && d.active){
+    if(zone) moveTo(d.id, zone, beforeId); else renderDraft();
+  }
+}
+function onCancel(){ const d = endDrag(); if(d && d.active) renderDraft(); }
+
+// ---------------------------------------------------------------- prikaz: zgodovina
+function typeSuffix(x){
+  let s = '';
+  if(x.kind === 'friendly') s += ' · prijateljska';
+  if(x.no_result) s += ' · brez rezultata';
+  return s;
+}
+
+function histCard(x){
+  const fr = x.kind === 'friendly';
+  const li = n => `<li>${esc(n)}</li>`;
+  const present = x.present || [];
+  const opp = x.opponent || 'Nasprotnik';
+  let title = x.nr + '. termin';
+  if(fr) title += ' – Prijateljska tekma';
+  if(x.no_result) title += ' – Brez rezultata';
+
+  let score = '', body = '';
+  if(x.no_result){
+    score = '<span class="tag">Rezultat ni bil zapisan' + (x.reason ? ' (' + esc(x.reason) + ')' : '') + '.</span>';
+    body = (fr ? '<div class="tag" style="text-align:center;margin-bottom:8px">Nasprotnik: <b>' + esc(opp) + '</b></div>' : '')
+         + `<div class="team neutral"><h3>✅ Prisotni (${present.length})</h3><ul>${present.map(li).join('')}</ul></div>`;
+  } else if(fr){
+    const has = x.goals_us != null && x.goals_them != null;
+    if(has){
+      score = `<span class="${x.goals_us > x.goals_them ? 'win' : ''}">Mi ${x.goals_us}</span> : <span class="${x.goals_them > x.goals_us ? 'win' : ''}">${x.goals_them} ${esc(opp)}</span>`;
+      if(x.goals_us === x.goals_them) score += ' <span class="tag">(neodločeno)</span>';
+    } else {
+      score = '<span class="tag">Rezultat še ni vnesen</span>';
+    }
+    body = `<div class="teams">
+        <div class="team neutral"><h3>🔵 Naša ekipa (${present.length})</h3><ul>${present.map(li).join('')}</ul></div>
+        <div class="team opp"><h3>🆚 ${esc(opp)}</h3><div class="tag">Nasprotna ekipa</div></div>
+      </div>`;
+  } else {
+    const has = x.goals_crni != null && x.goals_beli != null;
+    score = '<span class="tag">Rezultat še ni vnesen</span>';
+    if(has){
+      const cw = x.goals_crni > x.goals_beli, bw = x.goals_beli > x.goals_crni;
+      score = `<span class="${cw?'win':''}">Črni ${x.goals_crni}</span> : <span class="${bw?'win':''}">${x.goals_beli} Beli</span>`;
+      if(x.goals_crni === x.goals_beli) score += ' <span class="tag">(neodločeno)</span>';
+    }
+    body = `<div class="teams">
+        <div class="team crni"><h3>⚫ Črni (${x.crni.length})</h3><ul>${x.crni.map(li).join('')}</ul></div>
+        <div class="team beli"><h3>⚪ Beli (${x.beli.length})</h3><ul>${x.beli.map(li).join('')}</ul></div>
+      </div>`;
+  }
+  return `
+    <div class="card">
+      <div class="hhead"><b>${esc(title)}</b><span class="tag">${fmtDate(x.date)}</span></div>
+      <div class="score">${score}</div>
+      ${body}
+    </div>`;
+}
+
+function renderHistory(){
+  const h = hist || [];
+  const sel = $('histSel');
+  const prev = sel.value || 'all';
+  sel.innerHTML = '<option value="all">Vsi termini</option>'
+    + h.map(x => `<option value="${x.nr}">${x.nr}. termin – ${fmtShort(x.date)}${typeSuffix(x)}</option>`).join('');
+  sel.value = h.some(x => String(x.nr) === prev) ? prev : 'all';
+  const shown = sel.value === 'all' ? h : h.filter(x => String(x.nr) === sel.value);
+  $('histList').innerHTML = h.length
+    ? shown.map(histCard).join('')
+    : '<div class="card pending">Zgodovine še ni. Termin pride sem, ko administrator potrdi njegov rezultat.</div>';
+}
+
+// ---------------------------------------------------------------- prikaz: lestvica
+function renderStats(){
+  if(!stats) return;
+  const totalAll = (stats.total_all != null ? stats.total_all : stats.total) || 0;
+  const view = $('statView').value;
+  $('sortRow').style.display = view === 'att' ? 'none' : 'flex';
+  if(!totalAll){
+    $('statWrap').innerHTML = '<div class="card pending">Lestvica bo na voljo po prvem terminu z vnesenim rezultatom.</div>';
+    return;
+  }
+  if(view === 'att'){ renderAttTable(totalAll); return; }
+
+  const key = $('statSort').value;
+  const rows = stats.players.map(p => {
+    const att = p.att != null ? p.att : p.gp;
+    return { ...p, att, winPct: p.gp ? p.w / p.gp * 100 : null, attPct: att / totalAll * 100 };
+  });
+  const num = v => (v === null || v === undefined) ? -1 : v;
+  const cmps = {
+    win: (a, b) => num(b.winPct) - num(a.winPct) || b.w - a.w || b.gp - a.gp,
+    w:   (a, b) => b.w - a.w || num(b.winPct) - num(a.winPct) || b.gp - a.gp,
+    gp:  (a, b) => b.gp - a.gp || b.w - a.w,
+    att: (a, b) => b.att - a.att || b.w - a.w
+  };
+  const cmp = cmps[key] || cmps.win;
+  const has = p => p.gp > 0;
+  rows.sort((a, b) => (has(b) - has(a)) || cmp(a, b) || a.name.localeCompare(b.name, 'sl'));
+
+  const badge = r => r ? `<span class="fb ${r}">${r}</span>` : '';
+  const body = rows.map((p, i) => {
+    const streak = p.streak_res ? `<span class="fb ${p.streak_res}">${p.streak_res}${p.streak_len}</span>` : '<span class="dim">–</span>';
+    const form = (p.form || '').split('').map(badge).join('') || '–';
+    return `<tr>
+      <td class="dim">${i + 1}</td>
+      <td class="l ${p.gk ? 'gk' : ''}">${p.gk ? '🧤 ' : ''}${esc(p.name)}</td>
+      <td>${p.gp}</td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td>
+      <td><b>${p.winPct === null ? '–' : Math.round(p.winPct) + ' %'}</b></td>
+      <td title="${p.att} od ${totalAll} terminov">${Math.round(p.attPct)} %</td>
+      <td>${streak}</td>
+      <td>${form}</td>
+    </tr>`;
+  }).join('');
+
+  $('statWrap').innerHTML = `
+    <div class="card" style="padding:10px 14px">
+      <div class="tblwrap"><table class="stat">
+        <thead><tr>
+          <th>#</th><th class="l">Igralec</th>
+          <th title="Odigrane tekme z rezultatom (navadni termini)">T</th><th title="Zmage">Z</th><th title="Remiji">R</th><th title="Porazi">P</th>
+          <th>Zmage</th><th title="Vsi zaključeni termini: navadni, prijateljske tekme in termini brez rezultata">Prisotnost</th><th>Serija</th><th>Zadnjih 5</th>
+        </tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+    </div>
+    <div class="tag" style="margin-top:10px">T, Z, R, P, odstotek zmag, serija in zadnjih 5 štejejo samo navadne termine z vnesenim rezultatom (${stats.total}). Prisotnost šteje vse zaključene termine (${totalAll}), tudi prijateljske tekme in termine brez rezultata. Gostje in odstranjeni igralci niso na lestvici. Zadnjih 5 se bere od najstarejše do najnovejše tekme.</div>`;
+}
+
+// Lestvica prisotnosti: šteje samo prisotnosti (vsi zaključeni termini), enako kot graf prisotnosti
+function renderAttTable(totalAll){
+  const rows = stats.players.map(p => {
+    const att = p.att != null ? p.att : p.gp;
+    return { ...p, att, attPct: att / totalAll * 100 };
+  }).sort((a, b) => b.att - a.att || a.name.localeCompare(b.name, 'sl'));
+
+  let rank = 0, prev = null;
+  const body = rows.map((p, i) => {
+    if(p.att !== prev){ rank = i + 1; prev = p.att; }     // enaka prisotnost = isto mesto
+    return `<tr>
+      <td class="dim">${rank}</td>
+      <td class="l ${p.gk ? 'gk' : ''}">${p.gk ? '🧤 ' : ''}${esc(p.name)}</td>
+      <td><b>${p.att}</b></td>
+      <td>${Math.round(p.attPct)} %</td>
+    </tr>`;
+  }).join('');
+
+  $('statWrap').innerHTML = `
+    <div class="card" style="padding:10px 14px">
+      <div style="padding:4px 6px 10px;font-weight:600;font-size:1.1rem">📅 Vseh terminov: ${totalAll}</div>
+      <div class="tblwrap"><table class="stat">
+        <thead><tr>
+          <th>#</th><th class="l">Igralec</th>
+          <th title="Število terminov, na katerih je bil igralec prisoten">Prisoten</th>
+          <th title="Delež vseh zaključenih terminov">Delež</th>
+        </tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+    </div>
+    <div class="tag" style="margin-top:10px">Šteje se samo prisotnost na vseh zaključenih terminih (${totalAll}): navadni termini, prijateljske tekme in termini brez rezultata. Odpadli termini se ne štejejo. Gostje in odstranjeni igralci niso na lestvici.</div>`;
+}
+
+// ---------------------------------------------------------------- prikaz: grafi
+function showChart(){
+  const v = $('chartSel').value;
+  ['trend', 'win', 'att'].forEach(x => { $('card-' + x).style.display = x === v ? 'block' : 'none'; });
+}
+// Najmanjša prisotnost za uvrstitev na grafe odstotka zmag (0.4 = 40 %).
+// Šteje se samo prisotnost na navadnih terminih z rezultatom.
+const MIN_ATT = 0.4;
+
+// Stolpčni graf v SVG: items = [{name, value, label, gk, tip}], o = {max, step, unit}
+function barChart(items, o){
+  const n = items.length;
+  const slot = 58, padL = 50, padR = 14, padT = 26, padB = 96, H = 380;
+  const W = Math.max(340, padL + padR + n * slot);
+  const ph = H - padT - padB;
+  const y = v => padT + ph - (v / o.max) * ph;
+  const inner = W - padL - padR;
+  let g = '';
+  for(let v = 0; v <= o.max + 1e-9; v += o.step){
+    g += `<line class="gl" x1="${padL}" x2="${W - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>`
+       + `<text class="ax" x="${padL - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v}${o.unit}</text>`;
+  }
+  g += `<line class="axl" x1="${padL}" x2="${W - padR}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>`;
+  const bw = Math.min(40, inner / n * 0.62);
+  items.forEach((it, i) => {
+    const cx = padL + inner / n * (i + 0.5);
+    const top = y(it.value);
+    const h = Math.max(0, y(0) - top);
+    g += `<rect class="bar${it.gk ? ' gk' : ''}" x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4"><title>${esc(it.tip)}</title></rect>`
+       + `<text class="val" x="${cx.toFixed(1)}" y="${(top - 6).toFixed(1)}" text-anchor="middle">${esc(it.label)}</text>`
+       + `<text class="ax" transform="translate(${cx.toFixed(1)},${y(0) + 16}) rotate(-40)" text-anchor="end">${esc(it.name)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 640)}px;width:100%;max-height:520px" role="img">${g}</svg>`;
+}
+
+function renderCharts(){
+  if(!stats) return;
+  const total = stats.total || 0;                                               // navadni termini z rezultatom
+  const totalAll = (stats.total_all != null ? stats.total_all : stats.total) || 0;  // vsi zaključeni termini
+  const players = stats.players;
+  const byName = (a, b) => a.name.localeCompare(b.name, 'sl');
+
+  if(!total){
+    $('chartWin').innerHTML = '<div class="pending">Graf bo na voljo po prvem navadnem terminu z vnesenim rezultatom.</div>';
+    $('chartWinNote').textContent = '';
+  } else {
+    const need = Math.max(1, Math.ceil(MIN_ATT * total - 1e-9));
+    const elig = players.filter(p => p.gp >= need)
+      .map(p => ({ p, pct: p.w / p.gp * 100 }))
+      .sort((a, b) => b.pct - a.pct || b.p.gp - a.p.gp || byName(a.p, b.p));
+    $('chartWinNote').textContent =
+      'Na grafu so igralci z vsaj ' + Math.round(MIN_ATT * 100) + ' % prisotnosti na navadnih terminih z rezultatom (pri ' + total + ' ' +
+      (total === 1 ? 'terminu' : 'terminih') + ' to pomeni vsaj ' + need + ' ' + (need === 1 ? 'tekmo' : 'tekem') +
+      '). Prijateljske tekme in termini brez rezultata se v ta pogoj ne štejejo. Prikazanih: ' + elig.length + ' od ' + players.length + '.';
+    $('chartWin').innerHTML = elig.length
+      ? barChart(elig.map(e => ({
+          name: e.p.name, value: e.pct, label: Math.round(e.pct) + ' %', gk: e.p.gk,
+          tip: e.p.name + ': ' + Math.round(e.pct) + ' % zmag (' + e.p.w + ' zmag od ' + e.p.gp + ' tekem)'
+        })), { max: 100, step: 25, unit: ' %' })
+      : '<div class="pending">Nihče še ne izpolnjuje pogoja prisotnosti.</div>';
+  }
+
+  if(!totalAll){
+    $('chartAtt').innerHTML = '<div class="pending">Graf bo na voljo po prvem zaključenem terminu.</div>';
+    $('chartAttNote').textContent = '';
+  } else {
+    const att = players.map(p => ({ ...p, att: p.att != null ? p.att : p.gp }))
+      .sort((a, b) => b.att - a.att || byName(a, b));
+    const step = totalAll <= 5 ? 1 : Math.ceil(totalAll / 5);
+    const max = Math.ceil(totalAll / step) * step;
+    $('chartAttNote').textContent =
+      'Prisotnost = vsi zaključeni termini (navadni, prijateljske tekme in termini brez rezultata), na katerih je bil igralec prisoten. Skupaj terminov: ' + totalAll + '.';
+    $('chartAtt').innerHTML = att.length
+      ? barChart(att.map(p => ({
+          name: p.name, value: p.att, label: String(p.att), gk: p.gk,
+          tip: p.name + ': ' + p.att + ' od ' + totalAll + ' terminov'
+        })), { max, step, unit: '' })
+      : '<div class="pending">Ni igralcev.</div>';
+  }
+}
+
+// ---- krivulje: odstotek zmag skozi termine (ena krivulja na igralca)
+const PALETTE = ['#5b8ef8','#ef4444','#22c55e','#facc15','#a78bfa','#2dd4bf','#fb923c','#f472b6','#cbd5e1','#38bdf8',
+                 '#a3e635','#c4a484','#ff8a65','#818cf8','#67e8f9','#86efac','#d8b4fe','#fcd34d','#5eead4','#f9a8d4'];
+
+function renderTrend(){
+  if(!trend) return;
+  const terms = trend.terms || [];
+  const total = terms.length;
+  const noteEl = $('chartTrendNote'), boxEl = $('chartTrend'), legEl = $('trendLegend');
+  if(!total){
+    noteEl.textContent = '';
+    legEl.innerHTML = '';
+    boxEl.innerHTML = '<div class="pending">Graf bo na voljo po prvem navadnem terminu z vnesenim rezultatom.</div>';
+    return;
+  }
+
+  const idxOf = {};
+  terms.forEach((t, i) => { idxOf[t.nr] = i; });
+  const need = Math.max(1, Math.ceil(MIN_ATT * total - 1e-9));
+  const all = trend.players || [];
+
+  const series = [];
+  all.forEach((p, i) => {
+    if(p.res.length < need) return;
+    let w = 0, g = 0;
+    const pts = p.res.map(r => {
+      g++; if(r.r === 'Z') w++;
+      return { nr: r.nr, idx: idxOf[r.nr], pct: w / g * 100, w, g };
+    });
+    series.push({ id: p.id, name: p.name, color: PALETTE[i % PALETTE.length], pts, last: pts[pts.length - 1] });
+  });
+
+  noteEl.textContent =
+    'Na grafu so igralci z vsaj ' + Math.round(MIN_ATT * 100) + ' % prisotnosti na navadnih terminih z rezultatom (pri ' + total + ' ' +
+    (total === 1 ? 'terminu' : 'terminih') + ' to pomeni vsaj ' + need + ' ' + (need === 1 ? 'tekmo' : 'tekem') +
+    '). Prijateljske tekme in termini brez rezultata se ne štejejo. Prikazanih: ' + series.length + ' od ' + all.length +
+    '. Točka je odstotek zmag po vsakem odigranem terminu. ' +
+    (total < 2 ? 'Krivulje se začnejo risati od 2. termina. ' : '') +
+    'Klikni ime v legendi za poudarek.';
+
+  if(!series.length){
+    legEl.innerHTML = '';
+    boxEl.innerHTML = '<div class="pending">Nihče še ne izpolnjuje pogoja prisotnosti.</div>';
+    return;
+  }
+  if(trendSel !== null && !series.some(s => s.id === trendSel)) trendSel = null;
+
+  const slot = 70, padL = 50, padT = 22, padB = 50, H = 400;
+  const maxLen = Math.max(...series.map(s => s.name.length));
+  const padR = Math.min(170, Math.max(80, Math.round(maxLen * 8 + 28)));
+  const span = Math.max(420, (total - 1) * slot);
+  const W = padL + span + padR;
+  const ph = H - padT - padB;
+  const X = idx => padL + (total === 1 ? span / 2 : idx / (total - 1) * span);
+  const Y = v => padT + ph - v / 100 * ph;
+
+  let g = '';
+  [0, 25, 50, 75, 100].forEach(v => {
+    g += `<line class="gl" x1="${padL}" x2="${padL + span}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`
+       + `<text class="ax" x="${padL - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v} %</text>`;
+  });
+  g += `<line class="axl" x1="${padL}" x2="${padL + span}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`;
+  const every = total <= 14 ? 1 : Math.ceil(total / 14);
+  terms.forEach((t, i) => {
+    if(i % every !== 0 && i !== total - 1) return;
+    g += `<text class="ax" x="${X(i).toFixed(1)}" y="${(Y(0) + 18).toFixed(1)}" text-anchor="middle">${t.nr}</text>`;
+  });
+  g += `<text class="ax" x="${(padL + span / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">Termin</text>`;
+
+  const labels = series.map(s => ({
+    s, x: X(s.last.idx) + 9, ty: Y(s.last.pct), y: Y(s.last.pct) + 4, w: s.name.length * 7.8 + 4
+  })).sort((a, b) => a.y - b.y);
+  const gap = 14, maxY = padT + ph + 8;
+  const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w;
+  for(let i = 1; i < labels.length; i++){
+    for(let j = 0; j < i; j++){
+      if(overlap(labels[i], labels[j]) && labels[i].y < labels[j].y + gap) labels[i].y = labels[j].y + gap;
+    }
+  }
+  for(let i = labels.length - 1; i >= 0; i--){
+    let lim = maxY;
+    for(let j = i + 1; j < labels.length; j++){
+      if(overlap(labels[i], labels[j])) lim = Math.min(lim, labels[j].y - gap);
+    }
+    if(labels[i].y > lim) labels[i].y = lim;
+  }
+  const lblOf = {};
+  labels.forEach(l => { lblOf[l.s.id] = l; });
+
+  const order = [...series].sort((a, b) => (a.id === trendSel) - (b.id === trendSel));
+  order.forEach(s => {
+    const sel = s.id === trendSel;
+    const dim = trendSel !== null && !sel;
+    const d = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p.idx).toFixed(1) + ' ' + Y(p.pct).toFixed(1)).join(' ');
+    const dots = s.pts.map(p => {
+      const last = p === s.last;
+      return `<circle cx="${X(p.idx).toFixed(1)}" cy="${Y(p.pct).toFixed(1)}" r="${last ? 4.5 : 3}" fill="${s.color}">`
+           + `<title>${esc(s.name)}: ${Math.round(p.pct)} % po ${p.nr}. terminu (${p.w} zmag od ${p.g} tekem)</title></circle>`;
+    }).join('');
+    const l = lblOf[s.id];
+    const lx = X(s.last.idx);
+    const lead = Math.abs(l.y - 4 - l.ty) > 2
+      ? `<line class="lead" x1="${(lx + 4).toFixed(1)}" y1="${l.ty.toFixed(1)}" x2="${(l.x - 2).toFixed(1)}" y2="${(l.y - 4).toFixed(1)}" stroke="${s.color}"/>` : '';
+    g += `<g class="ser${dim ? ' dim' : ''}${sel ? ' sel' : ''}" data-id="${s.id}">`
+       + (s.pts.length > 1 ? `<path d="${d}" stroke="${s.color}" stroke-width="${sel ? 4 : 2.4}"/>` : '')
+       + dots + lead
+       + `<text class="lbl" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" fill="${s.color}">${esc(s.name)}</text></g>`;
+  });
+  boxEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 640)}px;width:100%;height:auto" role="img">${g}</svg>`;
+
+  const byLast = [...series].sort((a, b) => b.last.pct - a.last.pct || b.last.g - a.last.g || a.name.localeCompare(b.name, 'sl'));
+  legEl.innerHTML = byLast.map(s => `
+    <div class="lg${trendSel === s.id ? ' on' : ''}${trendSel !== null && trendSel !== s.id ? ' dim' : ''}" data-id="${s.id}">
+      <span class="sw" style="background:${s.color}"></span>
+      <span class="ln">${esc(s.name)}</span><span class="lp">${Math.round(s.last.pct)} %</span>
+    </div>`).join('');
+}
+
+// ---------------------------------------------------------------- zaključek termina (administrator)
+function sessionInfo(date){
+  const blank = { goals_crni: null, goals_beli: null, goals_us: null, goals_them: null, noResult: false, reason: '' };
+  if(state && state.session_today && !state.cancelled && date === state.session_date){
+    return Object.assign({}, blank, { date, isCur: true, open: true, kind: state.kind || 'normal', opponent: state.opponent || '' });
+  }
+  const pend = ((state && state.pending) || []).find(x => x.date === date);
+  if(pend) return Object.assign({}, blank, { date, isCur: false, open: true, kind: pend.kind || 'normal', opponent: pend.opponent || '' });
+  const x = (hist || []).find(h => h.date === date);
+  if(!x) return null;
+  return { date, isCur: false, open: false, kind: x.kind || 'normal', opponent: x.opponent || '', noResult: !!x.no_result, reason: x.reason || '',
+           goals_crni: x.goals_crni, goals_beli: x.goals_beli, goals_us: x.goals_us, goals_them: x.goals_them };
+}
+
+function resOptions(){
+  const opts = [];
+  if(state && state.session_today && !state.cancelled){
+    opts.push({ date: state.session_date,
+                label: 'Današnji termin – ' + fmtShort(state.session_date) + (state.kind === 'friendly' ? ' · prijateljska tekma' : '') });
+  }
+  ((state && state.pending) || []).forEach(x => opts.push({ date: x.date,
+    label: '⚠️ Nezaključen termin – ' + fmtShort(x.date) + (x.kind === 'friendly' ? ' · prijateljska tekma' : '') }));
+  (hist || []).forEach(x => opts.push({ date: x.date, label: x.nr + '. termin – ' + fmtShort(x.date) + typeSuffix(x) }));
+  return opts;
+}
+
+function needPresence(info){ return closeMode === 'noresult' || info.kind === 'friendly'; }
+function closeNote(info){
+  return 'Ko potrdiš, se termin premakne v zgodovino' + (info.isCur ? ' in prijave se odprejo za naslednji petek.' : '.');
+}
+
+function updateCloseUI(){
+  const info = sessionInfo($('resSel').value); if(!info) return;
+  const fr = info.kind === 'friendly', nr = closeMode === 'noresult';
+  $('goalsNormal').style.display   = (!fr && !nr) ? 'flex' : 'none';
+  $('goalsFriendly').style.display = (fr && !nr) ? 'flex' : 'none';
+  $('oppLabel').textContent = info.opponent || 'Nasprotnik';
+  $('presenceBox').style.display = (nr || fr) ? 'block' : 'none';
+  $('reasonRow').style.display   = nr ? 'block' : 'none';
+  $('btnRes').style.display         = nr ? 'none' : 'inline-block';
+  $('btnNoRes').style.display       = nr ? 'none' : 'inline-block';
+  $('btnNoResSave').style.display   = nr ? 'inline-block' : 'none';
+  $('btnNoResBack').style.display   = (nr && !info.noResult) ? 'inline-block' : 'none';
+  $('btnNoResClear').style.display  = (nr && info.noResult) ? 'inline-block' : 'none';
+  $('resNote').style.display = (info.open && !nr) ? 'block' : 'none';
+  $('resNote').textContent = closeNote(info);
+  $('resHint').style.display = (nr || info.open) ? 'none' : 'block';
+  $('presTitle').textContent = nr ? 'Kdo je prišel? (prisotnost se shrani)' : 'Kdo je prišel na prijateljsko tekmo?';
+  let meta = fr ? 'Prijateljska tekma proti ' + (info.opponent || '?') + '.' : 'Navaden termin.';
+  if(info.noResult) meta += ' Označen kot brez rezultata' + (info.reason ? ' (' + info.reason + ')' : '') + '.';
+  $('resMeta').textContent = meta;
+}
+
+function renderPresence(){
+  const pl = (presData && presData.players) || [];
+  $('presList').innerHTML = pl.length
+    ? pl.map(p => `<label class="${p.gk ? 'gk' : ''}"><input type="checkbox" data-id="${p.id}" ${presChecked.has(p.id) ? 'checked' : ''}> ${p.gk ? '🧤 ' : ''}${esc(p.name)}${p.guest ? ' (gost)' : ''}</label>`).join('')
+    : '<div class="tag">Ni igralcev.</div>';
+  $('presCount').textContent = 'Izbranih: ' + presChecked.size;
+}
+
+async function loadPresence(date){
+  const { data, error } = await api.rpc('admin_get_session', { p_password: adminPw, p_date: date });
+  if(error){ showError(error.message); return; }
+  if($('resSel').value !== date) return;
+  presData = data;
+  presChecked = new Set((data.players || []).filter(p => p.checked).map(p => p.id));
+  renderPresence();
+}
+
+function initCloseForm(){
+  const info = sessionInfo($('resSel').value); if(!info) return;
+  closeMode = info.noResult ? 'noresult' : 'result';
+  $('resC').value = info.goals_crni != null ? info.goals_crni : '';
+  $('resB').value = info.goals_beli != null ? info.goals_beli : '';
+  $('resU').value = info.goals_us   != null ? info.goals_us   : '';
+  $('resT').value = info.goals_them != null ? info.goals_them : '';
+  $('nrReason').value = info.reason || '';
+  presData = null; presChecked = new Set();
+  renderPresence();
+  updateCloseUI();
+  if(needPresence(info)) loadPresence(info.date);
+}
+
+function renderResultForm(){
+  const opts = resOptions();
+  $('resWrap').style.display = opts.length ? 'block' : 'none';
+  $('resNone').style.display = opts.length ? 'none' : 'block';
+  if(!opts.length){ resSig = ''; return; }
+  const prev = $('resSel').value;
+  const sel = opts.some(o => o.date === prev) ? prev : opts[0].date;
+  const sig = opts.map(o => o.date + '|' + o.label).join(';') + '#' + sel + '#' + JSON.stringify(sessionInfo(sel));
+  if(sig === resSig) return;      // obrazca ne prepisujem, če se ni nič spremenilo (da ti ne izbriše vpisanih golov)
+  resSig = sig;
+  $('resSel').innerHTML = opts.map(o => `<option value="${o.date}">${esc(o.label)}</option>`).join('');
+  $('resSel').value = sel;
+  initCloseForm();
+}
+
+async function afterClose(d){
+  await load();
+  await loadHistory();
+  loadSubData();
+  resSig = '';
+  $('resSel').value = d;
+  renderResultForm();
+}
+
+// ---------------------------------------------------------------- prikaz: spremembe
+function renderLog(){
+  const rows = logData || [];
+  const icons = { rezultat:'🏆', ekipe:'📋', gost:'👤', igralec:'🔁', termin:'🤝' };
+  $('logList').innerHTML = rows.length ? rows.map(r => {
+    const t = new Date(r.changed_at).toLocaleString('sl-SI',
+      { timeZone:'Europe/Ljubljana', day:'numeric', month:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const forTxt = r.session_date ? 'za ' + fmtShort(r.session_date) : '';
+    let txt;
+    if(r.kind === 'prijava'){
+      const what = r.status === 1 ? '✅ pridem' : r.status === 0 ? '❌ ne pridem' : '↩️ razveljavil prijavo (X)';
+      txt = `<b>${esc(r.name || '?')}</b>: ${what}`
+          + `<div class="tag">${forTxt}${r.by_admin ? ' · admin' : ''}</div>`;
+    } else {
+      const adm = (r.kind === 'gost') ? (r.by_admin ? ' · admin' : '') : ' · admin';
+      const ic = (r.kind === 'termin' && /^Termin odpade/.test(r.detail || '')) ? '❌' : (icons[r.kind] || '📋');
+      txt = `${ic} ${esc(r.detail || '')}`
+          + `<div class="tag">${forTxt}${forTxt ? '' : 'splošno'}${adm}</div>`;
+    }
+    return `<div class="logrow"><span class="tag">${t}</span><div>${txt}</div></div>`;
+  }).join('') : '<div class="pending">Še ni sprememb.</div>';
+}
+
+// ---------------------------------------------------------------- dejanja
+async function rpc(name, params){
+  const { error } = await api.rpc(name, params);
+  if(error){ showError(error.message); }
+  await load();
+  return !error;
+}
+
+$('t-prijave').addEventListener('click',   () => showTab('prijave'));
+$('t-ekipe').addEventListener('click',     () => showTab('ekipe'));
+$('t-zgodovina').addEventListener('click', () => showTab('zgodovina'));
+$('t-spremembe').addEventListener('click', () => showTab('spremembe'));
+$('s-termini').addEventListener('click',   () => showSub('termini'));
+$('s-lestvica').addEventListener('click',  () => showSub('lestvica'));
+$('s-grafi').addEventListener('click',     () => showSub('grafi'));
+
+$('histSel').addEventListener('change', renderHistory);
+$('statSort').addEventListener('change', renderStats);
+$('statView').addEventListener('change', renderStats);
+$('chartSel').addEventListener('change', showChart);
+$('resSel').addEventListener('change', renderResultForm);
+
+$('trendLegend').addEventListener('click', e => {
+  const it = e.target.closest('.lg'); if(!it) return;
+  const id = +it.dataset.id;
+  trendSel = (trendSel === id) ? null : id;
+  renderTrend();
+});
+
+// prijave: Pridem / Ne pridem / X, odstranitev gosta
+$('players').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b || b.disabled) return;
+  if(b.dataset.gid){
+    const g = state.players.find(x => x.id === +b.dataset.gid);
+    if(!await ask('Odstranim gosta ' + (g ? g.name : '') + '?', 'Odstrani', true)) return;
+    rpc('remove_guest', { p_guest: +b.dataset.gid, p_password: adminPw });
+    return;
+  }
+  const s = b.dataset.s;
+  const p = state.players.find(x => x.id === +b.dataset.id);
+  if(!p) return;
+  const want = s === 'x' ? null : +s;
+  const cur = (p.status === null || p.status === undefined) ? null : p.status;
+  if(want === cur) return;      // nič se ne spremeni, ne sprašujem
+  const what = want === 1 ? 'PRIDE ✅' : want === 0 ? 'NE PRIDE ❌' : 'BREZ ODGOVORA (razveljavi prijavo)';
+  if(!await ask(p.name + '\n\n' + what, want === 1 ? 'Da, pridem' : want === 0 ? 'Da, ne pridem' : 'Razveljavi')) return;
+  rpc('set_attendance', { p_player: p.id, p_status: want, p_password: adminPw });
+});
+
+// gost
+$('btnGuest').addEventListener('click', async () => {
+  const name = $('guestName').value.trim(); if(!name) return;
+  const ok = await rpc('add_guest', { p_name: name, p_gk: $('guestGk').checked, p_password: adminPw });
+  if(ok){
+    $('guestName').value = ''; $('guestGk').checked = false;
+    showError('Gost ' + name + ' je dodan ✅', true);
+  }
+});
+$('guestName').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnGuest').click(); });
+
+// administrator: vstop
+function setPop(open){
+  $('adminPop').hidden = !open;
+  $('btnAdminOpen').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open && !(state && state.is_admin)) $('adminPwInput').focus();
+}
+$('btnAdminOpen').addEventListener('click', e => { e.stopPropagation(); setPop($('adminPop').hidden); });
+$('adminPop').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => { if(!$('adminPop').hidden) setPop(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('adminPop').hidden) setPop(false); });
+async function adminLogin(){
+  const pw = $('adminPwInput').value;
+  if(!pw) return;
+  adminPw = pw; store.set('adminPw', pw);
+  $('adminPwInput').value = '';
+  draftDirty = false;
+  setPop(false);
+  await load();
+  if(state && state.is_admin){ showTab('ekipe'); showError('Prijavljen si kot administrator ✅ Orodja so spodaj v zavihku Ekipe.', true); }
+}
+$('btnAdminLogin').addEventListener('click', adminLogin);
+$('adminPwInput').addEventListener('keydown', e => { if(e.key === 'Enter') adminLogin(); });
+function adminLogout(){
+  adminPw = null; store.del('adminPw'); hist = null; draftDirty = false;
+  kindDirty = false; kindSig = ''; resSig = ''; setPop(false); load();
+  showError('Odjavljen si kot administrator.', true);
+}
+$('btnLogout').addEventListener('click', adminLogout);
+$('btnLogoutTop').addEventListener('click', adminLogout);
+$('btnAdminGo').addEventListener('click', () => { setPop(false); showTab('ekipe'); window.scrollTo({ top: $('adminPanel').offsetTop - 90, behavior: 'smooth' }); });
+
+// administrator: vrsta termina
+$('kindSel').addEventListener('change', () => {
+  kindForm.kind = $('kindSel').value;
+  kindDirty = true;
+  renderKindForm();
+});
+$('oppName').addEventListener('input', () => { kindForm.opponent = $('oppName').value; kindTouched(); });
+$('cancelReason').addEventListener('input', () => { kindForm.reason = $('cancelReason').value; kindTouched(); });
+$('allowList').addEventListener('change', e => {
+  const t = e.target; if(!t || !t.dataset || !t.dataset.id) return;
+  const id = +t.dataset.id;
+  if(t.checked) kindForm.allowed.add(id); else kindForm.allowed.delete(id);
+  kindTouched();
+});
+$('allowAll').addEventListener('click', () => {
+  kindForm.allowed = new Set(state.players.filter(p => !p.guest).map(p => p.id));
+  kindDirty = true; renderKindForm();
+});
+$('allowNone').addEventListener('click', () => {
+  kindForm.allowed = new Set();
+  kindDirty = true; renderKindForm();
+});
+$('btnKind').addEventListener('click', saveKind);
+
+// administrator: razporejanje
+$('draftArea').addEventListener('pointerdown', onDown);
+$('draftArea').addEventListener('click', e => {
+  const b = e.target.closest('.mv'); if(!b) return;
+  const chip = b.closest('.chip'), zoneEl = b.closest('.zone');
+  const id = +chip.dataset.id, from = zoneEl.dataset.zone;
+  let dest;
+  if(from === 'beli') dest = 'crni';
+  else if(from === 'crni') dest = 'beli';
+  else dest = draft.beli.length < draft.crni.length ? 'beli' : 'crni';
+  moveTo(id, dest, null);
+});
+$('btnRandom').addEventListener('click', async () => {
+  if(!state) return;
+  const coming = state.players.filter(p => p.status === 1);
+  if(!coming.length){ showError('Nihče še ni potrdil prihoda.'); return; }
+  if(draft.beli.length + draft.crni.length > 0 && !await ask('Trenutno razporeditev prepišem z novo naključno?', 'Prepiši')) return;
+  const r = randomSplit(coming);
+  draft.beli = r.beli; draft.crni = r.crni;
+  draftDirty = true;
+  renderDraft();
+  showError('Naključna razporeditev je pripravljena. Po potrebi povleci igralce, nato pritisni Shrani ekipe.', true);
+});
+$('btnSave').addEventListener('click', saveTeams);
+$('btnPublish').addEventListener('click', async () => {
+  if(draftDirty){ const ok = await saveTeams(); if(!ok) return; }
+  await rpc('admin_set_published', { p_password: adminPw, p_published: !state.teams_published });
+});
+$('btnClear').addEventListener('click', async () => {
+  if(!await ask('Res pobrišem vse ekipe za ta termin?', 'Pobriši', true)) return;
+  draftDirty = false;
+  rpc('admin_clear_teams', { p_password: adminPw });
+});
+
+// administrator: igralci
+$('btnAdd').addEventListener('click', async () => {
+  const name = $('newName').value.trim(); if(!name) return;
+  const gk = $('newGk').checked;
+  const ok = await rpc('admin_add_player', { p_password: adminPw, p_name: name, p_gk: gk });
+  if(ok){ $('newName').value = ''; $('newGk').checked = false; showError(name + ' je dodan ✅', true); }
+});
+$('newName').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnAdd').click(); });
+$('adminPlayers').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.gk){
+    const p = state.players.find(x => x.id === +b.dataset.gk); if(!p) return;
+    await rpc('admin_set_player_gk', { p_password: adminPw, p_player: p.id, p_gk: !p.gk });
+    return;
+  }
+  const p = state.players.find(x => x.id === +b.dataset.id); if(!p) return;
+  if(!await ask('Odstranim igralca ' + p.name + '?\n\nNjegova zgodovina in statistika ostaneta shranjeni. Kadarkoli ga lahko obnoviš.', 'Odstrani', true)) return;
+  const ok = await rpc('admin_set_player_active', { p_password: adminPw, p_player: p.id, p_active: false });
+  if(ok) showError(p.name + ' je odstranjen. Obnoviš ga lahko spodaj med odstranjenimi igralci.', true);
+});
+$('adminRemoved').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const p = (state.removed || []).find(x => x.id === +b.dataset.id); if(!p) return;
+  const ok = await rpc('admin_set_player_active', { p_password: adminPw, p_player: p.id, p_active: true });
+  if(ok) showError(p.name + ' je obnovljen ✅', true);
+});
+
+// administrator: označevanje prisotnih
+$('presList').addEventListener('change', e => {
+  const t = e.target; if(!t || !t.dataset || !t.dataset.id) return;
+  const id = +t.dataset.id;
+  if(t.checked) presChecked.add(id); else presChecked.delete(id);
+  $('presCount').textContent = 'Izbranih: ' + presChecked.size;
+});
+$('presAll').addEventListener('click', () => {
+  presChecked = new Set(((presData && presData.players) || []).map(p => p.id)); renderPresence();
+});
+$('presNone').addEventListener('click', () => { presChecked = new Set(); renderPresence(); });
+
+// administrator: zaključek termina
+$('btnRes').addEventListener('click', async () => {
+  const d = $('resSel').value; const info = sessionInfo(d); if(!info) return;
+
+  if(info.kind === 'friendly'){
+    const u = $('resU').value, t = $('resT').value;
+    if((u === '') !== (t === '')){ showError('Vpiši gole obeh ekip ali pusti obe polji prazni.'); return; }
+    const has = u !== '';
+    if(!has && info.open){ showError('Vpiši rezultat.'); return; }
+    if(has && !presChecked.size){ showError('Označi vsaj enega igralca, ki je prišel.'); return; }
+    if(has && info.open && !await ask('Potrdim rezultat Mi ' + u + ' : ' + t + ' ' + info.opponent + '?\n\n' + closeNote(info))) return;
+    const { error } = await api.rpc('admin_set_friendly_result', {
+      p_password: adminPw, p_date: d,
+      p_us: has ? +u : null, p_them: has ? +t : null, p_present: has ? [...presChecked] : []
+    });
+    if(error){ showError(error.message); return; }
+    showError(has ? 'Rezultat prijateljske tekme shranjen ✅' : 'Rezultat izbrisan', true);
+    await afterClose(d);
+    return;
+  }
+
+  const c = $('resC').value, b = $('resB').value;
+  if((c === '') !== (b === '')){ showError('Vpiši gole obeh ekip ali pusti obe polji prazni.'); return; }
+  const has = c !== '';
+  if(!has && info.open){ showError('Vpiši rezultat obeh ekip.'); return; }
+  if(info.open && has){
+    if(!await ask('Potrdim rezultat Črni ' + c + ' : ' + b + ' Beli?\n\n' + closeNote(info))) return;
+    if(info.isCur && draftDirty){ const ok = await saveTeams(); if(!ok) return; }
+  }
+  const { error } = await api.rpc('admin_set_result', {
+    p_password: adminPw, p_date: d,
+    p_crni: has ? +c : null, p_beli: has ? +b : null
+  });
+  if(error){ showError(error.message); return; }
+  if(info.isCur && has) draftDirty = false;
+  showError(info.isCur && has
+    ? 'Rezultat potrjen ✅ Termin je v zgodovini, prijave so odprte za naslednji petek.'
+    : 'Rezultat shranjen ✅', true);
+  await afterClose(d);
+});
+
+$('btnNoRes').addEventListener('click', () => {
+  const d = $('resSel').value;
+  closeMode = 'noresult';
+  updateCloseUI();
+  if(!presData || presData.date !== d) loadPresence(d);
+});
+$('btnNoResBack').addEventListener('click', () => { closeMode = 'result'; updateCloseUI(); });
+
+$('btnNoResSave').addEventListener('click', async () => {
+  const d = $('resSel').value; const info = sessionInfo(d); if(!info) return;
+  if(!presChecked.size){ showError('Označi vsaj enega igralca, ki je prišel.'); return; }
+  let msg = 'Termin bo označen kot BREZ REZULTATA (prisotnih: ' + presChecked.size + ').';
+  if(info.goals_crni != null || info.goals_us != null) msg += '\nObstoječi rezultat bo izbrisan.';
+  if(info.open) msg += '\n' + closeNote(info);
+  if(!await ask(msg)) return;
+  const { error } = await api.rpc('admin_set_noresult', {
+    p_password: adminPw, p_date: d, p_present: [...presChecked], p_reason: $('nrReason').value.trim()
+  });
+  if(error){ showError(error.message); return; }
+  if(info.isCur) draftDirty = false;
+  showError('Termin je označen kot brez rezultata ✅ Prisotnost je shranjena.', true);
+  await afterClose(d);
+});
+
+$('btnNoResClear').addEventListener('click', async () => {
+  const d = $('resSel').value;
+  if(!await ask('Odstranim oznako "brez rezultata"?\n\nShranjena prisotnost za ta termin se izbriše, termin pa potem lahko zaključiš z rezultatom.', 'Odstrani', true)) return;
+  const { error } = await api.rpc('admin_clear_noresult', { p_password: adminPw, p_date: d });
+  if(error){ showError(error.message); return; }
+  showError('Oznaka odstranjena ✅', true);
+  await afterClose(d);
+});
+
+// ---------------------------------------------------------------- predogled
+if(window.SDSA_DEMO){
+  const bar = $('demoBar');
+  bar.hidden = false;
+  bar.innerHTML = '<span>👀 <b>Predogled</b> z izmišljenimi igralci in rezultati. Spremembe ostanejo samo v tem brskalniku. Administratorsko geslo: <b>' + esc(window.SDSA_DEMO.password) + '</b></span>'
+    + '<button class="sm" id="demoReset">Ponastavi predogled</button>';
+  $('demoReset').addEventListener('click', async () => {
+    window.SDSA_DEMO.reset(); hist = null; stats = null; trend = null; resSig = ''; draftDirty = false; kindDirty = false; kindSig = '';
+    await load(); showTab(tab); showError('Predogled ponastavljen.', true);
+  });
+}
+
+// ---------------------------------------------------------------- zagon
+function busy(){
+  const t = document.activeElement && document.activeElement.tagName;
+  return t === 'INPUT' || t === 'SELECT' || isDragging() || modalBusy;
+}
+function refresh(){
+  load();
+  if(tab === 'zgodovina'){ loadHistory(); loadSubData(); }
+  if(tab === 'spremembe') loadLog();
+}
+setInterval(tick, 1000);
+setInterval(() => { if(!busy()) refresh(); }, 15000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && !isDragging() && !modalBusy) refresh(); });
+
+showChart();
+showSub('termini');
+showTab(tab);
+load();
+</script>
+</body>
+</html>
