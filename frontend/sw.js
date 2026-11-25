@@ -1,5 +1,7 @@
 // Service worker za ŠD Sveti Anton.
-const CACHE = 'sdsa-v1';
+// Strani in slike vedno najprej poskusi naložiti s spleta (da so spremembe takoj vidne),
+// shranjena kopija se uporabi samo, ko ni povezave. Klicev na strežnik (prijave) ne shranjuje.
+const CACHE = 'sdsa-v2';
 const SHELL = ['/', '/index.html', '/config.js', '/logo.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -19,7 +21,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) return; // backend (Render) in pisave gredo mimo
 
   e.respondWith(
     fetch(req)
