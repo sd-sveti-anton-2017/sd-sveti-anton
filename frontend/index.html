@@ -7,7 +7,12 @@
 <title>ŠD Sveti Anton</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sv. Anton">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
@@ -99,7 +104,7 @@
   button.primary{background:var(--blue);color:var(--blue-ink);font-weight:700}
   button.warn{background:var(--no);color:var(--no-ink)}
   button.sm{padding:6px 11px;font-size:.88rem}
-  input[type=text],input[type=password],input[type=number],select{font:inherit;padding:11px 12px;border-radius:11px;
+  input[type=text],input[type=password],input[type=number],input[type=date],select{font:inherit;padding:11px 12px;border-radius:11px;
        border:1px solid var(--line);background:var(--bg2);color:var(--text);width:100%}
   input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue-hi)}
   .inline{display:flex;gap:10px;align-items:center}
@@ -192,6 +197,19 @@
   .empty{color:var(--muted);font-size:.9rem;text-align:center;padding:8px}
   @media (max-width:760px){ .draft{grid-template-columns:minmax(0,1fr)} .tbl .zone{min-height:150px} }
 
+  /* vpis preteklega termina */
+  .pastform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:14px}
+  .pastform label{display:flex;flex-direction:column;gap:6px}
+  .seg{display:inline-flex;gap:4px;flex:none}
+  .seg button{padding:8px 12px;font-size:.95rem}
+  .seg button.on.c{background:#000;color:#fff;box-shadow:inset 0 0 0 1px #6b7690;font-weight:700}
+  .seg button.on.b{background:#f3f5f9;color:#0b1220;font-weight:700}
+  .seg button.on.i{background:var(--yes);color:var(--yes-ink);font-weight:700}
+  .seg button.on.o{background:#55678c;color:#fff}
+  .pastlist .row{padding:8px 2px}
+  .pastlist .name{font-size:1.05rem}
+  @media (max-width:520px){ .pastlist .seg{flex-basis:100%} .pastlist .seg button{flex:1} }
+  .pastsum{font-weight:600;margin:10px 0}
   /* zgodovina */
   .hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:20px;align-items:start}
   .hhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
@@ -246,6 +264,14 @@
   .chartwrap .lead{stroke-width:1;opacity:.6}
 
   /* potrditveno okno */
+  .install{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--blue-hi);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .install img{width:44px;height:44px;border-radius:10px;flex:none}
+  .install .txt{flex:1;min-width:0}
+  .install .txt b{display:block;font-size:1.05rem}
+  .install .txt span{color:var(--muted);font-size:.92rem}
+  .install .share{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em}
+  .install .close{background:none;color:var(--muted);padding:6px 8px;font-size:1.3rem;line-height:1}
+  @media (max-width:520px){ .install{flex-wrap:wrap} .install .txt{flex-basis:calc(100% - 100px)} .install #btnInstall{flex:1} }
   .modal{position:fixed;inset:0;z-index:50;background:#020611cc;display:flex;align-items:center;justify-content:center;
          padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:520px;width:100%;box-shadow:0 20px 60px #000c}
@@ -297,6 +323,12 @@
     </div>
   </header>
   <div class="demo" id="demoBar" hidden></div>
+  <div class="install" id="installBar" hidden>
+    <img src="icon-192.png" alt="">
+    <div class="txt" id="installTxt"></div>
+    <button class="primary" id="btnInstall" hidden>Namesti</button>
+    <button class="close" id="btnInstallClose" aria-label="Zapri">×</button>
+  </div>
 
   <nav class="tabs">
     <button id="t-prijave"   data-tab="prijave">Prijave</button>
@@ -442,6 +474,51 @@
               <button id="btnNoResBack">Nazaj</button>
               <button class="warn" id="btnNoResClear">Odstrani oznako</button>
             </div>
+          </div>
+        </div>
+
+        <!-- vpis preteklega termina -->
+        <div class="card span2" id="pastCard">
+          <h2>📅 Vpis preteklega termina</h2>
+          <div class="tag" style="margin-bottom:12px">Za termin, ki je bil odigran, preden je bila stran v uporabi (ali če rezultata nisi vpisal pravočasno). Izberi datum, označi, kdo je igral in v kateri ekipi, vpiši rezultat in shrani. Termin gre naravnost v zgodovino in se šteje v lestvico in grafe. Prijave za naslednji petek se ne spremenijo.</div>
+          <div class="pastform">
+            <label><span class="tag">Datum termina</span><input type="date" id="pastDate"></label>
+            <label><span class="tag">Vrsta</span>
+              <select id="pastKind">
+                <option value="normal">Navaden termin z rezultatom</option>
+                <option value="noresult">Navaden termin brez rezultata</option>
+                <option value="friendly">🤝 Prijateljska tekma</option>
+              </select></label>
+            <label id="pastOppRow" style="display:none"><span class="tag">Nasprotnik</span><input type="text" id="pastOpp" maxlength="40" placeholder="Ime nasprotnika"></label>
+          </div>
+          <div class="tag" id="pastHelp" style="margin-bottom:6px"></div>
+          <div class="plist pastlist" id="pastList"></div>
+          <div class="inline wrapit" style="margin:14px 0 4px;max-width:760px">
+            <input type="text" id="pastGuestName" maxlength="30" placeholder="Gost (ni na seznamu igralcev)" style="flex:1 1 220px;width:auto">
+            <label class="tag" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pastGuestGk"> Vratar 🧤</label>
+            <button id="btnPastGuest">Dodaj gosta</button>
+          </div>
+          <div class="pastsum" id="pastSum"></div>
+          <div id="pastGoalsN" class="inline" style="margin-top:6px;justify-content:center;font-size:1.15rem;font-weight:600">
+            <span>⚫ Črni</span>
+            <input type="number" min="0" inputmode="numeric" id="pastC">
+            <span>:</span>
+            <input type="number" min="0" inputmode="numeric" id="pastB">
+            <span>Beli ⚪</span>
+          </div>
+          <div id="pastGoalsF" class="inline" style="margin-top:6px;justify-content:center;font-size:1.15rem;font-weight:600;display:none">
+            <span>Mi</span>
+            <input type="number" min="0" inputmode="numeric" id="pastU">
+            <span>:</span>
+            <input type="number" min="0" inputmode="numeric" id="pastT">
+            <span id="pastOppLabel">Nasprotnik</span>
+          </div>
+          <div id="pastReasonRow" style="display:none;margin-top:6px;max-width:560px">
+            <input type="text" id="pastReason" maxlength="80" placeholder="Razlog (neobvezno), na primer menjave ekip">
+          </div>
+          <div class="inline wrapit" style="margin-top:14px">
+            <button class="primary" id="btnPastSave">💾 Shrani v zgodovino</button>
+            <button id="btnPastReset">Počisti obrazec</button>
           </div>
         </div>
 
@@ -854,6 +931,7 @@ function render(){
         </div>`).join('')
       : '<div class="tag">Ni odstranjenih igralcev.</div>';
     renderResultForm();
+    renderPast(false);
   }
   tick();
 }
@@ -1608,6 +1686,123 @@ async function afterClose(d){
   renderResultForm();
 }
 
+// ---------------------------------------------------------------- vpis preteklega termina (administrator)
+let pastPick = new Map();   // id → 'crni' | 'beli' | 'in'
+let pastGuests = [];        // { id: -1, name, gk }
+let pastGuestSeq = 0;
+let pastSig = '';
+function lastFriday(){
+  const t = new Date(Date.now() + clockOffset);
+  const today = new Date(t.toLocaleString('en-US', { timeZone: 'Europe/Ljubljana' }));
+  const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+  do { d.setUTCDate(d.getUTCDate() - 1); } while(d.getUTCDay() !== 5);
+  return d.toISOString().slice(0, 10);
+}
+function yesterday(){
+  const t = new Date(Date.now() + clockOffset);
+  const today = new Date(t.toLocaleString('en-US', { timeZone: 'Europe/Ljubljana' }));
+  const d = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate() - 1));
+  return d.toISOString().slice(0, 10);
+}
+function pastPeople(){
+  const pl = ((state && state.players) || []).filter(p => !p.guest).map(p => ({ id: p.id, name: p.name, gk: p.gk, guest: false }));
+  return pl.concat(pastGuests.map(g => ({ id: g.id, name: g.name, gk: g.gk, guest: true })));
+}
+function renderPast(force){
+  if(!state || !state.is_admin) return;
+  const mode = $('pastKind').value;
+  const people = pastPeople();
+  const sig = mode + '|' + people.map(p => p.id + ':' + p.name + ':' + p.gk + ':' + (pastPick.get(p.id) || '')).join(',');
+  if(!$('pastDate').value){ $('pastDate').value = lastFriday(); }
+  $('pastDate').max = yesterday();
+  if(!force && sig === pastSig) return;
+  pastSig = sig;
+  const teams = mode === 'normal';
+  $('pastOppRow').style.display = mode === 'friendly' ? 'flex' : 'none';
+  $('pastGoalsN').style.display = mode === 'normal' ? 'flex' : 'none';
+  $('pastGoalsF').style.display = mode === 'friendly' ? 'flex' : 'none';
+  $('pastReasonRow').style.display = mode === 'noresult' ? 'block' : 'none';
+  $('pastOppLabel').textContent = $('pastOpp').value.trim() || 'Nasprotnik';
+  $('pastHelp').textContent = teams
+    ? 'Za vsakega igralca izberi ⚫ Črni ali ⚪ Beli. Kdor ni igral, ostane na "Ni bil".'
+    : 'Označi ✅ Igral za vse, ki so prišli.';
+  $('pastList').innerHTML = people.length ? people.map(p => {
+    const v = pastPick.get(p.id) || '';
+    const b = (val, cls, txt) => `<button class="${cls}${v === val ? ' on' : ''}" data-pid="${p.id}" data-v="${val}">${txt}</button>`;
+    return `<div class="row">
+      <span class="name${p.gk ? ' gk' : ''}">${nameOf(p)}</span>
+      ${p.guest ? `<button class="sm" data-rmg="${p.id}" title="Odstrani gosta">✕</button>` : ''}
+      <span class="seg">${b('', 'o', 'Ni bil')}${teams ? b('crni', 'c', '⚫ Črni') + b('beli', 'b', '⚪ Beli') : b('in', 'i', '✅ Igral')}</span>
+    </div>`;
+  }).join('') : '<div class="tag">Ni igralcev. Najprej jih dodaj spodaj v razdelku Igralci.</div>';
+  const vals = [...pastPick.values()];
+  $('pastSum').textContent = teams
+    ? 'Črni: ' + vals.filter(x => x === 'crni').length + ' · Beli: ' + vals.filter(x => x === 'beli').length
+    : 'Igralo: ' + vals.length;
+}
+function setPastMode(mode){
+  // pri menjavi vrste ohrani, kdo je igral
+  pastPick.forEach((v, k) => {
+    if(mode === 'normal' && v === 'in') pastPick.delete(k);
+    if(mode !== 'normal' && v !== 'in') pastPick.set(k, 'in');
+  });
+  renderPast(true);
+}
+function resetPast(){
+  pastPick = new Map(); pastGuests = []; pastGuestSeq = 0;
+  ['pastOpp', 'pastC', 'pastB', 'pastU', 'pastT', 'pastReason', 'pastGuestName'].forEach(id => { $(id).value = ''; });
+  $('pastGuestGk').checked = false;
+  $('pastKind').value = 'normal';
+  $('pastDate').value = lastFriday();
+  renderPast(true);
+}
+async function savePast(){
+  const date = $('pastDate').value;
+  const mode = $('pastKind').value;
+  if(!date){ showError('Izberi datum termina.'); return; }
+  if(date > yesterday()){ showError('Izberi datum pred današnjim dnem. Današnji termin zaključiš v razdelku Zaključek termina.'); return; }
+  const ids = v => [...pastPick].filter(([, x]) => x === v).map(([k]) => k);
+  const crni = ids('crni'), beli = ids('beli'), present = ids('in');
+  const used = new Set([...crni, ...beli, ...present]);
+  const params = { p_password: adminPw, p_date: date, p_kind: mode === 'friendly' ? 'friendly' : 'normal',
+    p_guests: pastGuests.filter(g => used.has(g.id)).map(g => ({ id: g.id, name: g.name, gk: g.gk })) };
+  let what;
+  if(mode === 'normal'){
+    const c = $('pastC').value, b = $('pastB').value;
+    if(!crni.length || !beli.length){ showError('V vsaki ekipi mora biti vsaj en igralec.'); return; }
+    if(c === '' || b === ''){ showError('Vpiši gole obeh ekip.'); return; }
+    Object.assign(params, { p_crni: crni, p_beli: beli, p_goals_crni: +c, p_goals_beli: +b });
+    what = 'Rezultat: Črni ' + c + ' : ' + b + ' Beli\nIgralcev: Črni ' + crni.length + ', Beli ' + beli.length;
+  } else if(mode === 'friendly'){
+    const opp = $('pastOpp').value.trim(), u = $('pastU').value, t = $('pastT').value;
+    if(!opp){ showError('Vpiši ime nasprotnika.'); return; }
+    if(!present.length){ showError('Označi vsaj enega igralca, ki je igral.'); return; }
+    if(u === '' || t === ''){ showError('Vpiši gole obeh ekip.'); return; }
+    Object.assign(params, { p_opponent: opp, p_present: present, p_goals_us: +u, p_goals_them: +t });
+    what = 'prijateljska tekma, Mi ' + u + ' : ' + t + ' ' + opp + ' (igralcev ' + present.length + ')';
+  } else {
+    if(!present.length){ showError('Označi vsaj enega igralca, ki je prišel.'); return; }
+    Object.assign(params, { p_no_result: true, p_present: present, p_reason: $('pastReason').value.trim() });
+    what = 'brez rezultata (prisotnih ' + present.length + ')';
+  }
+  const exists = (hist || []).some(h => h.date === date);
+  let msg = 'Shranim termin ' + fmtDate(date) + ' v zgodovino?\n\n' + what + '.';
+  if(exists) msg += '\n\n⚠️ Za ta datum je termin že v zgodovini. Prepisal ga bom s temi podatki.';
+  if(!await ask(msg, exists ? 'Prepiši' : 'Shrani', exists)) return;
+  params.p_replace = exists;
+  let { error } = await api.rpc('admin_add_past_session', params);
+  if(error && /prepišeš/.test(error.message) && !exists){
+    if(!await ask('Za ta datum je termin že shranjen (na primer prijave ali odpoved). Ga prepišem s temi podatki?', 'Prepiši', true)) return;
+    params.p_replace = true;
+    ({ error } = await api.rpc('admin_add_past_session', params));
+  }
+  if(error){ showError(error.message); return; }
+  showError('Termin ' + fmtShort(date) + ' je shranjen v zgodovino ✅ Lestvica in grafi so posodobljeni.', true);
+  resetPast();
+  stats = null; trend = null;
+  await afterClose($('resSel').value || date);
+}
+
 // ---------------------------------------------------------------- prikaz: spremembe
 function renderLog(){
   const rows = logData || [];
@@ -1893,6 +2088,31 @@ $('btnNoResClear').addEventListener('click', async () => {
   await afterClose(d);
 });
 
+// administrator: vpis preteklega termina
+$('pastKind').addEventListener('change', () => setPastMode($('pastKind').value));
+$('pastOpp').addEventListener('input', () => { $('pastOppLabel').textContent = $('pastOpp').value.trim() || 'Nasprotnik'; });
+$('pastList').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rmg]');
+  if(rm){ const id = +rm.dataset.rmg; pastGuests = pastGuests.filter(g => g.id !== id); pastPick.delete(id); renderPast(true); return; }
+  const b = e.target.closest('[data-pid]'); if(!b) return;
+  const id = +b.dataset.pid, v = b.dataset.v;
+  if(v) pastPick.set(id, v); else pastPick.delete(id);
+  renderPast(true);
+});
+$('btnPastGuest').addEventListener('click', () => {
+  const name = $('pastGuestName').value.replace(/\s+/g, ' ').trim(); if(!name) return;
+  if(pastPeople().some(p => p.name.toLowerCase() === name.toLowerCase())){ showError(name + ' je že na seznamu.'); return; }
+  const id = -(++pastGuestSeq);
+  pastGuests.push({ id, name, gk: $('pastGuestGk').checked });
+  const mode = $('pastKind').value;
+  if(mode !== 'normal') pastPick.set(id, 'in');
+  $('pastGuestName').value = ''; $('pastGuestGk').checked = false;
+  renderPast(true);
+});
+$('pastGuestName').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnPastGuest').click(); });
+$('btnPastSave').addEventListener('click', savePast);
+$('btnPastReset').addEventListener('click', async () => { if(await ask('Počistim obrazec?', 'Počisti')) resetPast(); });
+
 // ---------------------------------------------------------------- predogled
 if(window.SDSA_DEMO){
   const bar = $('demoBar');
@@ -1918,6 +2138,48 @@ function refresh(){
 setInterval(tick, 1000);
 setInterval(() => { if(!busy()) refresh(); }, 15000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && !isDragging() && !modalBusy) refresh(); });
+
+// ---------------------------------------------------------------- aplikacija na telefonu (PWA)
+(function(){
+  if(window.SDSA_DEMO || !/^https?:$/.test(location.protocol)) return;
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if(standalone) return;
+  const KEY = 'sdsa-install-hidden';
+  let hidden = false;
+  try{ hidden = localStorage.getItem(KEY) === '1'; }catch(e){}
+  if(hidden) return;
+  const bar = $('installBar'), txt = $('installTxt'), btn = $('btnInstall');
+  const close = () => { bar.hidden = true; try{ localStorage.setItem(KEY, '1'); }catch(e){} };
+  $('btnInstallClose').addEventListener('click', close);
+
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(ios){
+    const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    const shareIco = '<svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+    txt.innerHTML = '<b>Dodaj aplikacijo na telefon</b><span>' + (safari
+      ? 'Tapni ' + shareIco + ' <b style="display:inline">Deli</b> (lahko je skrit pod ⋯), nato <b style="display:inline">Dodaj na začetni zaslon</b>.'
+      : 'Odpri to stran v brskalniku Safari, tapni ' + shareIco + ' Deli in nato Dodaj na začetni zaslon.') + '</span>';
+    bar.hidden = false;
+    return;
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    const prompt = e;
+    txt.innerHTML = '<b>Namesti aplikacijo</b><span>Ikona ŠD Sveti Anton na začetnem zaslonu, odpre se brez brskalnika.</span>';
+    btn.hidden = false;
+    bar.hidden = false;
+    btn.onclick = async () => {
+      prompt.prompt();
+      try{ await prompt.userChoice; }catch(err){}
+      bar.hidden = true;
+    };
+  });
+  window.addEventListener('appinstalled', () => { bar.hidden = true; });
+})();
 
 showChart();
 showSub('termini');
