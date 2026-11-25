@@ -35,7 +35,7 @@
   @media (min-width:1400px){ html{font-size:19px} }
   body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.45 var(--font-body)}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-  .wrap{max-width:1500px;margin:0 auto;padding-block:0 56px;
+  .wrap{max-width:1500px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:56px;
         padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   @media (min-width:900px){ .wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))} }
   h1,h2,h3{font-family:var(--font-display);letter-spacing:.01em;text-wrap:balance}
