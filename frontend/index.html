@@ -116,7 +116,8 @@
   .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;align-items:start}
   .pgrid > *{min-width:0}
   .pside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 92px)}
-  @media (max-width:980px){ .pgrid{grid-template-columns:minmax(0,1fr)} .pside{position:static;order:-1} }
+  /* telefon: najprej rok in števci, nato prijave, gost na koncu */
+  @media (max-width:980px){ .pgrid{grid-template-columns:minmax(0,1fr)} .pside{display:contents} .pside > .card{order:-1} .pside > #guestCard{order:1} }
   .deadline{font-weight:700;font-size:1.2rem}
   .deadline.locked{color:#ff8a8a}
   .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
