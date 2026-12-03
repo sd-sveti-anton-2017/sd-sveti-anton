@@ -6,7 +6,7 @@
   'use strict';
   const E = window.SDSAEngine;
   const DEMO_PW = 'anton';
-  const KEY = 'sdsa-demo-v1';
+  const KEY = 'sdsa-demo-v2';
 
   function buildSeed() {
     let clock = Date.now();
@@ -71,6 +71,7 @@
     // primer predloga ekip
     const coming = yes.map(i => ids[i - 1]);
     call('propose_teams', { p_author: 'Luka K.', p_crni: [coming[0], coming[2], coming[4], coming[6]], p_beli: [coming[1], coming[3], coming[5]], p_password: null });
+    call('propose_teams', { p_anonymous: true, p_device: 'demo-anon', p_crni: [coming[1], coming[2], coming[5], coming[6]], p_beli: [coming[0], coming[3], coming[4]], p_password: null });
     return db;
   }
 

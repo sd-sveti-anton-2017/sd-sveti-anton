@@ -82,5 +82,18 @@ console.log('OK – vsi preizkusi uspešni. Dnevnik:', call('get_log', {}).lengt
   call('admin_decide_proposal', { p_password: 'pw', p_id: id3, p_accept: false });
   assert.equal(call('get_state', {}).proposals.find(x => x.id === id3).status, 'rejected');
   assert.ok(id1 > 0);
+  // anonimni predlogi: brez imena, nihče (niti administrator) ne vidi avtorja ali naprave
+  assert.throws(() => call('propose_teams', { p_crni: [3], p_beli: [1] }), /Anonimno/);
+  const a1 = call('propose_teams', { p_anonymous: true, p_author: 'B', p_device: 'dev-1', p_crni: [3], p_beli: [1] });
+  const a2 = call('propose_teams', { p_anonymous: true, p_device: 'dev-2', p_crni: [1], p_beli: [3] });
+  let ps = call('get_state', { p_password: 'pw' }).proposals;
+  const pa1 = ps.find(x => x.id === a1);
+  assert.equal(pa1.author, ''); assert.equal(pa1.device, undefined);
+  assert.ok(ps.find(x => x.id === a2));
+  const a3 = call('propose_teams', { p_anonymous: true, p_device: 'dev-1', p_crni: [1, 2], p_beli: [3] });   // ista naprava → zamenja a1
+  ps = call('get_state', {}).proposals;
+  assert.ok(!ps.find(x => x.id === a1)); assert.ok(ps.find(x => x.id === a3)); assert.ok(ps.find(x => x.id === a2));
+  assert.ok(!JSON.stringify(call('get_log', {})).includes('predlog ekip: B'));
+  call('admin_decide_proposal', { p_password: 'pw', p_id: a3, p_accept: true });
   console.log('OK – predlogi ekip.');
 }

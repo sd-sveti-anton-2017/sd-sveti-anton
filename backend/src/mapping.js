@@ -22,7 +22,7 @@ export function terminToEngine(d) {
     closed: !!d.zakljucen, closed_at: d.zakljucenOb ? new Date(d.zakljucenOb).toISOString() : null,
     goals_crni: n(d.goliCrni), goals_beli: n(d.goliBeli), goals_us: n(d.goliMi), goals_them: n(d.goliOni),
     no_result: !!d.brezRezultata, reason: d.razlog || "", present: [...(d.prisotni || [])],
-    proposals: (d.predlogi || []).map(x => ({ id: x.id, author: x.avtor, crni: [...(x.crni || [])], beli: [...(x.beli || [])],
+    proposals: (d.predlogi || []).map(x => ({ id: x.id, author: x.avtor || "", device: x.naprava || "", crni: [...(x.crni || [])], beli: [...(x.beli || [])],
       created_at: x.cas ? new Date(x.cas).toISOString() : null, status: x.status || "pending" }))
   };
 }
@@ -37,7 +37,7 @@ export function terminFromEngine(s) {
     zakljucen: !!s.closed, zakljucenOb: s.closed_at ? new Date(s.closed_at) : null,
     goliCrni: n(s.goals_crni), goliBeli: n(s.goals_beli), goliMi: n(s.goals_us), goliOni: n(s.goals_them),
     brezRezultata: !!s.no_result, razlog: s.reason || "", prisotni: s.present || [],
-    predlogi: (s.proposals || []).map(x => ({ id: x.id, avtor: x.author, crni: x.crni, beli: x.beli,
+    predlogi: (s.proposals || []).map(x => ({ id: x.id, avtor: x.author || "", naprava: x.device || "", crni: x.crni, beli: x.beli,
       cas: x.created_at ? new Date(x.created_at) : null, status: x.status }))
   };
 }

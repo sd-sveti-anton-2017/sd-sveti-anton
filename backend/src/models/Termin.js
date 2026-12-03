@@ -9,7 +9,8 @@ const GostSchema = new mongoose.Schema({
 // En petkov termin (od prijav do rezultata).
 const PredlogSchema = new mongoose.Schema({
   id:     { type: Number, required: true },
-  avtor:  { type: String, required: true, maxlength: 40 },
+  avtor:  { type: String, default: "", maxlength: 40 },           // prazno = anonimen predlog
+  naprava: { type: String, default: "", maxlength: 64 },         // naključna oznaka telefona (da nov predlog zamenja starega)
   crni:   { type: [Number], default: [] },
   beli:   { type: [Number], default: [] },
   cas:    { type: Date, default: null },

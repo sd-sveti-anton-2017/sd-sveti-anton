@@ -237,6 +237,9 @@
   .props{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px;margin-bottom:6px}
   .prop{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
   .prop.accepted{border-color:var(--yes)}
+  .anonl{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-weight:600}
+  .anonl input{width:18px;height:18px;margin:0}
+  .prop .anon{font-weight:600;color:var(--muted);font-style:italic}
   .prop.rejected{opacity:.55}
   .prop .ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
   .prop .ph b{font-size:1.05rem}
@@ -466,13 +469,14 @@
         <hr>
         <h3 style="margin:0 0 10px;font-size:1.3rem">Predlagaj svoje ekipe</h3>
         <div class="inline wrapit" style="margin-bottom:12px">
-          <label class="tag" for="propAuthor" style="flex:none">Predlaga:</label>
-          <select id="propAuthor" style="flex:0 1 260px;width:auto"></select>
+          <label class="tag anonl" style="flex:none"><input type="checkbox" id="propAnon" checked> Anonimno</label>
+          <label class="tag" for="propAuthor" id="propAuthorLbl" style="flex:none" hidden>Predlaga:</label>
+          <select id="propAuthor" style="flex:0 1 260px;width:auto" hidden></select>
           <button class="primary" id="propRandom">🎲 Naključno</button>
           <button class="primary" id="propSend">📨 Pošlji predlog</button>
         </div>
         <div id="propArea"></div>
-        <div class="tag" style="margin-top:6px">Igralce povleci v Črne ali Bele (na telefonu za ⠿ ali pritisni ⇄). Če pošlješ nov predlog, zamenja tvojega prejšnjega.</div>
+        <div class="tag" style="margin-top:6px">Igralce povleci v Črne ali Bele (na telefonu za ⠿ ali pritisni ⇄). Če pošlješ nov predlog, zamenja tvojega prejšnjega. Pri anonimnem predlogu se ime ne shrani nikjer, zato ga ne vidi nihče, niti administrator.</div>
       </div>
     </div>
 
@@ -1371,7 +1375,7 @@ function renderProposals(){
   const when = t => t ? new Date(t).toLocaleString('sl-SI', { timeZone: 'Europe/Ljubljana', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   $('propList').innerHTML = props.length ? '<div class="props">' + props.map(x => `
     <div class="prop ${x.status}">
-      <div class="ph"><b>${esc(x.author)}</b><span class="tag">${when(x.created_at)} ${badge[x.status] || ''}</span></div>
+      <div class="ph">${x.author ? '<b>' + esc(x.author) + '</b>' : '<span class="anon">Anonimen predlog</span>'}<span class="tag">${when(x.created_at)} ${badge[x.status] || ''}</span></div>
       <div class="pt">
         <div class="c"><div class="lab">⚫ Črni (${x.crni.length})</div>${x.crni.map(nm).join('<br>')}</div>
         <div class="b"><div class="lab">⚪ Beli (${x.beli.length})</div>${x.beli.map(nm).join('<br>')}</div>
@@ -2311,11 +2315,29 @@ $('propRandom').addEventListener('click', () => {
   pdraft.beli = r.beli; pdraft.crni = r.crni; pdraftDirty = true;
   renderPropDraft();
 });
+// naključna oznaka tega telefona: nov predlog zamenja prejšnjega, tudi anonimnega (ime ni povezano z njo)
+function deviceTag(){
+  let t = null; try{ t = localStorage.getItem('sdsa-dev'); }catch(e){}
+  if(!t){
+    t = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+    try{ localStorage.setItem('sdsa-dev', t); }catch(e){}
+  }
+  return t;
+}
+const ANON_KEY = 'sdsa-prop-anon';
+function syncAnon(){
+  const anon = $('propAnon').checked;
+  $('propAuthor').hidden = $('propAuthorLbl').hidden = anon;
+}
+try{ if(localStorage.getItem(ANON_KEY) === '0') $('propAnon').checked = false; }catch(e){}
+syncAnon();
+$('propAnon').addEventListener('change', () => { syncAnon(); try{ localStorage.setItem(ANON_KEY, $('propAnon').checked ? '1' : '0'); }catch(e){} });
 $('propSend').addEventListener('click', async () => {
-  const author = $('propAuthor').value;
-  if(!author){ showError('Najprej izberi svoje ime (Predlaga).'); $('propAuthor').focus(); return; }
+  const anon = $('propAnon').checked;
+  const author = anon ? '' : $('propAuthor').value;
+  if(!anon && !author){ showError('Izberi svoje ime (Predlaga) ali označi Anonimno.'); $('propAuthor').focus(); return; }
   if(!pdraft.crni.length || !pdraft.beli.length){ showError('V obeh ekipah mora biti vsaj en igralec.'); return; }
-  const { error } = await api.rpc('propose_teams', { p_author: author, p_crni: pdraft.crni, p_beli: pdraft.beli });
+  const { error } = await api.rpc('propose_teams', { p_author: author, p_anonymous: anon, p_device: deviceTag(), p_crni: pdraft.crni, p_beli: pdraft.beli });
   if(error){ showError(error.message); return; }
   pdraftDirty = false;
   showError('Predlog je poslan ✅ Administrator ga bo pregledal.', true);
@@ -2326,7 +2348,7 @@ $('propList').addEventListener('click', async e => {
   const acc = b.dataset.pacc, rej = b.dataset.prej;
   if(acc){
     const x = (state.proposals || []).find(p => p.id === +acc);
-    if(!await ask('Potrdim predlog, ki ga je dal ' + (x ? x.author : '') + '?\n\nEkipe se nastavijo po tem predlogu. Objaviš jih z gumbom Objavi ekipe v razdelku Razporejanje ekip.', 'Potrdi')) return;
+    if(!await ask((x && x.author ? 'Potrdim predlog, ki ga je dal ' + x.author : 'Potrdim ta anonimni predlog') + '?\n\nEkipe se nastavijo po tem predlogu. Objaviš jih z gumbom Objavi ekipe v razdelku Razporejanje ekip.', 'Potrdi')) return;
     draftDirty = false;
     if(await rpc('admin_decide_proposal', { p_password: adminPw, p_id: +acc, p_accept: true })) showError('Predlog potrjen ✅ Ekipe so nastavljene, objavi jih, ko bo vse prav.', true);
   } else if(rej){

@@ -197,7 +197,7 @@
           players: regs.concat(guests),
           // predlogi ekip (igralci predlagajo, administrator potrdi ali zavrne)
           proposals: (s.proposals || []).filter(x => x.status !== 'deleted').slice(-20).reverse()
-            .map(x => ({ id: x.id, author: x.author, crni: x.crni, beli: x.beli, created_at: x.created_at, status: x.status }))
+            .map(x => ({ id: x.id, author: x.author || '', crni: x.crni, beli: x.beli, created_at: x.created_at, status: x.status }))
         };
         if (adm) {
           out.removed = db.players.filter(x => !x.active).sort(byName).map(x => ({ id: x.id, name: x.name, gk: x.gk }));
@@ -374,8 +374,10 @@
         const { date, s: s0 } = cur(db);
         if (s0.cancelled) fail('Termin odpade.');
         if (s0.kind === 'friendly') fail('Pri prijateljski tekmi ekip ne razporejamo.');
-        const author = cleanName(p.p_author, 40);
-        if (!author) fail('Izberi, kdo predlaga.');
+        const anon = !!p.p_anonymous;                       // anonimen predlog: ime se ne shrani nikjer
+        const author = anon ? '' : cleanName(p.p_author, 40);
+        if (!anon && !author) fail('Izberi, kdo predlaga, ali označi Anonimno.');
+        const device = typeof p.p_device === 'string' ? p.p_device.replace(/[^\w-]/g, '').slice(0, 64) : '';
         const valid = new Set([
           ...db.players.filter(x => x.active && s0.att[x.id] === 1).map(x => x.id),
           ...s0.guests.map(g => g.id)
@@ -385,12 +387,15 @@
         if (!crni.length || !beli.length) fail('V obeh ekipah mora biti vsaj en igralec.');
         const s = ensure(db, date);
         if (!s.proposals) s.proposals = [];
-        // isti avtor ima lahko en odprt predlog: novejši zamenja starejšega
-        s.proposals.forEach(x => { if (x.status === 'pending' && x.author.toLowerCase() === author.toLowerCase()) x.status = 'deleted'; });
+        // isti avtor (ali ista naprava) ima lahko en odprt predlog: novejši zamenja starejšega
+        s.proposals.forEach(x => {
+          if (x.status !== 'pending') return;
+          if ((author && (x.author || '').toLowerCase() === author.toLowerCase()) || (device && x.device === device)) x.status = 'deleted';
+        });
         const id = db.nextId++;
-        s.proposals.push({ id, author, crni, beli, created_at: new Date(now()).toISOString(), status: 'pending' });
+        s.proposals.push({ id, author, device, crni, beli, created_at: new Date(now()).toISOString(), status: 'pending' });
         if (s.proposals.length > 40) s.proposals.splice(0, s.proposals.length - 40);
-        log(db, { kind: 'ekipe', detail: 'Nov predlog ekip: ' + author + ' (Črni ' + crni.length + ', Beli ' + beli.length + ')', by_admin: false, session_date: date });
+        log(db, { kind: 'ekipe', detail: 'Nov predlog ekip: ' + (author || 'anonimen') + ' (Črni ' + crni.length + ', Beli ' + beli.length + ')', by_admin: false, session_date: date });
         return id;
       },
       admin_decide_proposal(db, p) {
@@ -405,10 +410,10 @@
           s.teams = { crni: pr.crni.filter(id => valid.has(id)), beli: pr.beli.filter(id => valid.has(id)) };
           s.proposals.forEach(x => { if (x.status === 'accepted') x.status = 'pending'; });
           pr.status = 'accepted';
-          log(db, { kind: 'ekipe', detail: 'Potrjen predlog ekip: ' + pr.author, session_date: date });
+          log(db, { kind: 'ekipe', detail: 'Potrjen predlog ekip: ' + (pr.author || 'anonimen'), session_date: date });
         } else {
           pr.status = 'rejected';
-          log(db, { kind: 'ekipe', detail: 'Zavrnjen predlog ekip: ' + pr.author, session_date: date });
+          log(db, { kind: 'ekipe', detail: 'Zavrnjen predlog ekip: ' + (pr.author || 'anonimen'), session_date: date });
         }
         return true;
       },
