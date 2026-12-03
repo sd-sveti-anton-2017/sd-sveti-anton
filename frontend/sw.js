@@ -1,7 +1,7 @@
 // Service worker za ŠD Sveti Anton.
 // Strani in slike vedno najprej poskusi naložiti s spleta (da so spremembe takoj vidne),
 // shranjena kopija se uporabi samo, ko ni povezave. Klicev na strežnik (prijave) ne shranjuje.
-const CACHE = 'sdsa-v2';
+const CACHE = 'sdsa-v3';
 const SHELL = ['/', '/index.html', '/config.js', '/logo.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', e => {

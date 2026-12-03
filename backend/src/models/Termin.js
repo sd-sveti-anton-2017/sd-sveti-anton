@@ -7,6 +7,15 @@ const GostSchema = new mongoose.Schema({
 }, { _id: false });
 
 // En petkov termin (od prijav do rezultata).
+const PredlogSchema = new mongoose.Schema({
+  id:     { type: Number, required: true },
+  avtor:  { type: String, required: true, maxlength: 40 },
+  crni:   { type: [Number], default: [] },
+  beli:   { type: [Number], default: [] },
+  cas:    { type: Date, default: null },
+  status: { type: String, enum: ["pending", "accepted", "rejected", "deleted"], default: "pending" }
+}, { _id: false });
+
 const TerminSchema = new mongoose.Schema({
   datum:          { type: String, required: true, unique: true },     // "2026-11-27"
   vrsta:          { type: String, enum: ["navaden", "prijateljska"], default: "navaden" },
@@ -27,7 +36,8 @@ const TerminSchema = new mongoose.Schema({
   goliOni:        { type: Number, default: null },
   brezRezultata:  { type: Boolean, default: false },
   razlog:         { type: String, default: "" },                      // razlog za "brez rezultata"
-  prisotni:       { type: [Number], default: [] }                     // id-ji prisotnih (prijateljska / brez rezultata)
+  prisotni:       { type: [Number], default: [] },                    // id-ji prisotnih (prijateljska / brez rezultata)
+  predlogi:       { type: [PredlogSchema], default: [] }              // predlogi ekip od igralcev
 }, { timestamps: true });
 
 export default mongoose.model("Termin", TerminSchema, "termini");

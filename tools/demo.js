@@ -68,6 +68,9 @@
     yes.forEach(i => call('set_attendance', { p_player: ids[i - 1], p_status: 1, p_password: null }));
     no.forEach(i => call('set_attendance', { p_player: ids[i - 1], p_status: 0, p_password: null }));
     call('add_guest', { p_name: 'Peter', p_gk: false, p_password: null });
+    // primer predloga ekip
+    const coming = yes.map(i => ids[i - 1]);
+    call('propose_teams', { p_author: 'Luka K.', p_crni: [coming[0], coming[2], coming[4], coming[6]], p_beli: [coming[1], coming[3], coming[5]], p_password: null });
     return db;
   }
 

@@ -71,7 +71,7 @@
       date, kind: 'normal', opponent: '', allowed: [], cancelled: false, cancel_reason: '',
       att: {}, guests: [], teams: { crni: [], beli: [] }, published: false,
       closed: false, closed_at: null, goals_crni: null, goals_beli: null, goals_us: null, goals_them: null,
-      no_result: false, reason: '', present: []
+      no_result: false, reason: '', present: [], proposals: []
     };
   }
   function seedDb(players) {
@@ -194,7 +194,10 @@
           cancelled: !!s.cancelled, cancel_reason: s.cancel_reason || '',
           teams_published: !!s.published,
           is_admin: adm,
-          players: regs.concat(guests)
+          players: regs.concat(guests),
+          // predlogi ekip (igralci predlagajo, administrator potrdi ali zavrne)
+          proposals: (s.proposals || []).filter(x => x.status !== 'deleted').slice(-20).reverse()
+            .map(x => ({ id: x.id, author: x.author, crni: x.crni, beli: x.beli, created_at: x.created_at, status: x.status }))
         };
         if (adm) {
           out.removed = db.players.filter(x => !x.active).sort(byName).map(x => ({ id: x.id, name: x.name, gk: x.gk }));
@@ -366,6 +369,50 @@
         log(db, { kind: 'ekipe', detail: s.published ? 'Ekipe objavljene' : 'Ekipe skrite (v nastajanju)', session_date: date });
         return true;
       },
+      // -------------------------------------------------------------- predlogi ekip
+      propose_teams(db, p) {
+        const { date, s: s0 } = cur(db);
+        if (s0.cancelled) fail('Termin odpade.');
+        if (s0.kind === 'friendly') fail('Pri prijateljski tekmi ekip ne razporejamo.');
+        const author = cleanName(p.p_author, 40);
+        if (!author) fail('Izberi, kdo predlaga.');
+        const valid = new Set([
+          ...db.players.filter(x => x.active && s0.att[x.id] === 1).map(x => x.id),
+          ...s0.guests.map(g => g.id)
+        ]);
+        const crni = [...new Set((p.p_crni || []).map(Number))].filter(id => valid.has(id));
+        const beli = [...new Set((p.p_beli || []).map(Number))].filter(id => valid.has(id) && !crni.includes(id));
+        if (!crni.length || !beli.length) fail('V obeh ekipah mora biti vsaj en igralec.');
+        const s = ensure(db, date);
+        if (!s.proposals) s.proposals = [];
+        // isti avtor ima lahko en odprt predlog: novejši zamenja starejšega
+        s.proposals.forEach(x => { if (x.status === 'pending' && x.author.toLowerCase() === author.toLowerCase()) x.status = 'deleted'; });
+        const id = db.nextId++;
+        s.proposals.push({ id, author, crni, beli, created_at: new Date(now()).toISOString(), status: 'pending' });
+        if (s.proposals.length > 40) s.proposals.splice(0, s.proposals.length - 40);
+        log(db, { kind: 'ekipe', detail: 'Nov predlog ekip: ' + author + ' (Črni ' + crni.length + ', Beli ' + beli.length + ')', by_admin: false, session_date: date });
+        return id;
+      },
+      admin_decide_proposal(db, p) {
+        requireAdmin(p);
+        const { date } = cur(db);
+        const s = ensure(db, date);
+        const pr = (s.proposals || []).find(x => x.id === Number(p.p_id));
+        if (!pr || pr.status === 'deleted') fail('Predloga ni več.');
+        if (p.p_accept) {
+          if (s.cancelled || s.kind === 'friendly') fail('Za ta termin ekip ne razporejaš.');
+          const valid = new Set([...db.players.filter(x => x.active).map(x => x.id), ...s.guests.map(g => g.id)]);
+          s.teams = { crni: pr.crni.filter(id => valid.has(id)), beli: pr.beli.filter(id => valid.has(id)) };
+          s.proposals.forEach(x => { if (x.status === 'accepted') x.status = 'pending'; });
+          pr.status = 'accepted';
+          log(db, { kind: 'ekipe', detail: 'Potrjen predlog ekip: ' + pr.author, session_date: date });
+        } else {
+          pr.status = 'rejected';
+          log(db, { kind: 'ekipe', detail: 'Zavrnjen predlog ekip: ' + pr.author, session_date: date });
+        }
+        return true;
+      },
+
       admin_clear_teams(db, p) {
         requireAdmin(p);
         const { date } = cur(db);

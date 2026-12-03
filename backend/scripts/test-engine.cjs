@@ -58,3 +58,29 @@ assert.equal(call('get_state', {}).session_date, '2026-12-11');
 const eng2 = E.engine({ adminPassword: 'x', now: () => Date.parse('2027-06-01T10:00:00Z') });
 assert.equal(eng2.call(E.seedDb([]), 'get_state', {}).start, '2027-06-04T17:00:00.000Z');
 console.log('OK – vsi preizkusi uspešni. Dnevnik:', call('get_log', {}).length, 'vnosov');
+
+// predlogi ekip
+{
+  let clock = Date.parse('2026-11-25T15:00:00Z');
+  const eng = E.engine({ adminPassword: 'pw', now: () => clock });
+  const db = E.seedDb([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]);
+  const call = (n, p) => eng.call(db, n, p);
+  [1, 2, 3].forEach(id => call('set_attendance', { p_player: id, p_status: 1 }));
+  assert.throws(() => call('propose_teams', { p_author: 'A', p_crni: [1], p_beli: [] }), /vsaj en/);
+  const id1 = call('propose_teams', { p_author: 'A', p_crni: [1, 4], p_beli: [2, 3] });   // 4 ne pride → izpuščen
+  let st = call('get_state', {});
+  assert.deepEqual(st.proposals[0].crni, [1]);
+  const id2 = call('propose_teams', { p_author: 'a', p_crni: [2], p_beli: [1, 3] });      // zamenja prejšnjega
+  st = call('get_state', {});
+  assert.equal(st.proposals.length, 1); assert.equal(st.proposals[0].id, id2);
+  assert.throws(() => call('admin_decide_proposal', { p_id: id2, p_accept: true }), /geslo/);
+  call('admin_decide_proposal', { p_password: 'pw', p_id: id2, p_accept: true });
+  st = call('get_state', {});
+  assert.equal(st.players.find(p => p.id === 2).team, 'crni');
+  assert.equal(st.proposals[0].status, 'accepted');
+  const id3 = call('propose_teams', { p_author: 'C', p_crni: [3], p_beli: [1, 2] });
+  call('admin_decide_proposal', { p_password: 'pw', p_id: id3, p_accept: false });
+  assert.equal(call('get_state', {}).proposals.find(x => x.id === id3).status, 'rejected');
+  assert.ok(id1 > 0);
+  console.log('OK – predlogi ekip.');
+}

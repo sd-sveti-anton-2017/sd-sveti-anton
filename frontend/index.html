@@ -210,6 +210,55 @@
   .pastlist .name{font-size:1.05rem}
   @media (max-width:520px){ .pastlist .seg{flex-basis:100%} .pastlist .seg button{flex:1} }
   .pastsum{font-weight:600;margin:10px 0}
+  /* seznam potrjenih */
+  .going{margin-top:14px}
+  .going .gh{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  .going .gw{display:flex;flex-wrap:wrap;gap:6px}
+  .gchip{font-size:.95rem;padding:4px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:600;white-space:nowrap}
+  .gchip.gk{color:var(--gk);border-color:#7a5310}
+  .gchip.guest{font-weight:500;color:var(--muted)}
+  @media (max-width:600px){ .going .gw{gap:4px} .gchip{font-size:.8rem;padding:2px 8px} }
+
+  /* razdelki, ki se odprejo in zaprejo */
+  .foldbar{display:flex;justify-content:flex-end;gap:8px;margin:-4px 0 12px}
+  .fhead{cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;padding-right:34px}
+  .fhead::after{content:"";position:absolute;right:6px;top:50%;width:10px;height:10px;border-right:2.5px solid var(--muted);
+       border-bottom:2.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+  .fold.closed .fhead::after{transform:translateY(-30%) rotate(-45deg)}
+  .fold.closed > :not(.fhead){display:none !important}
+  .fold.closed .fhead{margin-bottom:0}
+  .fold.closed > h2.fhead{margin:0}
+
+  /* predlogi ekip */
+  .props{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px;margin-bottom:6px}
+  .prop{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+  .prop.accepted{border-color:var(--yes)}
+  .prop.rejected{opacity:.55}
+  .prop .ph{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+  .prop .ph b{font-size:1.05rem}
+  .prop .pt{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.92rem}
+  .prop .pt div{border-radius:9px;padding:6px 9px;min-width:0}
+  .prop .pt .c{background:#05070c;border:1px solid #3b4660}
+  .prop .pt .b{background:#f3f5f9;color:#0b1220}
+  .prop .pt .lab{font-weight:700;margin-bottom:2px}
+  .badge{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gray)}
+  .badge.ok{background:var(--yes);color:var(--yes-ink)} .badge.no{background:var(--no);color:#fff}
+
+  /* vodoravni stolpci (imena so vedno vidna) */
+  .hbars{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr) 54px;gap:8px 12px;align-items:center;font-variant-numeric:tabular-nums}
+  .hbars .hn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+  .hbars .hn.gk{color:var(--gk)}
+  .hbars .ht{height:20px;background:var(--bg2);border-radius:6px;overflow:hidden;position:relative}
+  .hbars .ht i{position:absolute;inset:0 auto 0 0;background:var(--blue-hi);border-radius:6px}
+  .hbars .ht i.gk{background:var(--gk)}
+  .hbars .hv{font-weight:700;text-align:right}
+  .hscale{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr) 54px;gap:0 12px;font-size:.78rem;color:var(--muted);margin-top:6px}
+  .hscale span:nth-child(2){display:flex;justify-content:space-between}
+  @media (max-width:600px){ .hbars{gap:6px 8px;font-size:.9rem} .hbars .hn{max-width:120px} }
+  .tchart{display:flex;align-items:flex-start}
+  .tchart .yax{position:sticky;left:0;z-index:2;background:var(--card);flex:none}
+  .tchart svg{display:block;flex:none}
+
   /* zgodovina */
   .hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:20px;align-items:start}
   .hhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
@@ -233,6 +282,9 @@
   table.stat tbody tr:last-child td{border-bottom:0}
   table.stat tbody tr:hover td{background:var(--card2)}
   table.stat td.gk{color:var(--gk)}
+  table.stat th:first-child,table.stat td:first-child{position:sticky;left:0;z-index:1;background:var(--card);width:40px;min-width:40px}
+  table.stat th:nth-child(2),table.stat td:nth-child(2){position:sticky;left:40px;z-index:1;background:var(--card);box-shadow:6px 0 8px -6px #000a}
+  table.stat tbody tr:hover td:first-child,table.stat tbody tr:hover td:nth-child(2){background:var(--card2)}
   table.stat td.dim{color:var(--muted)}
   .fb{display:inline-block;min-width:24px;padding:2px 6px;margin:0 1px;border-radius:6px;font-size:.82rem;font-weight:700;color:var(--yes-ink)}
   .fb.Z{background:var(--yes)} .fb.R{background:#9aa6bd} .fb.P{background:var(--no);color:#fff}
@@ -339,9 +391,10 @@
 
   <!-- ===== 1. ZAVIHEK: PRIJAVE ===== -->
   <section class="view" id="v-prijave">
+    <div class="foldbar"><button class="sm" data-fold-all="open">▾ Odpri vse</button><button class="sm" data-fold-all="close">▸ Zapri vse</button></div>
     <div class="pgrid">
-      <div class="card">
-        <div class="hhead"><h2 style="margin:0">Prijave</h2>
+      <div class="card fold" id="playersCard">
+        <div class="hhead fhead"><h2 style="margin:0">Prijave</h2>
           <span class="tag">Če si pomotoma kliknil, pritisni <b>X</b> in prijava se umakne.</span></div>
         <div class="plist" id="players"></div>
       </div>
@@ -355,9 +408,10 @@
             <div class="cn"><b id="cNo">–</b>ne pridejo</div>
             <div><b id="cNone">–</b>brez odgovora</div>
           </div>
+          <div class="going" id="goingList"></div>
         </div>
-        <div class="card" id="guestCard">
-          <h2>Gost za ta termin</h2>
+        <div class="card fold" id="guestCard">
+          <h2 class="fhead">Gost za ta termin</h2>
           <div class="tag" style="margin-bottom:10px">Če pripelješ prijatelja, ga dodaj tukaj. Velja samo za ta termin in ni na lestvici.</div>
           <div class="inline">
             <input type="text" id="guestName" maxlength="30" placeholder="Ime gosta">
@@ -371,9 +425,28 @@
 
   <!-- ===== 2. ZAVIHEK: EKIPE ===== -->
   <section class="view" id="v-ekipe">
-    <div class="card">
-      <h2>Ekipe za ta termin</h2>
+    <div class="foldbar"><button class="sm" data-fold-all="open">▾ Odpri vse</button><button class="sm" data-fold-all="close">▸ Zapri vse</button></div>
+    <div class="card fold" id="teamsCard">
+      <h2 class="fhead">Ekipe za ta termin</h2>
       <div id="teams"></div>
+    </div>
+
+    <div class="card fold" id="propCard" style="margin-top:20px">
+      <h2 class="fhead">Predlogi ekip</h2>
+      <div class="tag" id="propInfo" style="margin-bottom:12px">Vsak lahko predlaga, kako bi razdelil ekipe med tiste, ki pridejo. Administrator predlog potrdi ali zavrne.</div>
+      <div id="propList"></div>
+      <div id="propForm">
+        <hr>
+        <h3 style="margin:0 0 10px;font-size:1.3rem">Predlagaj svoje ekipe</h3>
+        <div class="inline wrapit" style="margin-bottom:12px">
+          <label class="tag" for="propAuthor" style="flex:none">Predlaga:</label>
+          <select id="propAuthor" style="flex:0 1 260px;width:auto"></select>
+          <button class="primary" id="propRandom">🎲 Naključno</button>
+          <button class="primary" id="propSend">📨 Pošlji predlog</button>
+        </div>
+        <div id="propArea"></div>
+        <div class="tag" style="margin-top:6px">Igralce povleci v Črne ali Bele (na telefonu za ⠿ ali pritisni ⇄). Če pošlješ nov predlog, zamenja tvojega prejšnjega.</div>
+      </div>
     </div>
 
 
@@ -382,8 +455,8 @@
       <div class="agrid">
 
         <!-- razporejanje ekip -->
-        <div class="card span2">
-          <h2>Razporejanje ekip</h2>
+        <div class="card span2 fold" id="admTeams">
+          <h2 class="fhead">Razporejanje ekip</h2>
           <div id="cancelNoTeams" class="tag" style="display:none">Termin odpade, zato ekip ne razporejaš in termina ne zaključuješ.</div>
           <div id="friendlyNoTeams" class="tag" style="display:none">Pri prijateljski tekmi ekip ne razporejaš. Po tekmi vneseš rezultat in označiš, kdo je prišel (v razdelku Zaključek termina).</div>
           <div id="teamsAdmin">
@@ -402,8 +475,8 @@
         </div>
 
         <!-- vrsta termina -->
-        <div class="card">
-          <h2>Vrsta termina</h2>
+        <div class="card fold" id="admKind">
+          <h2 class="fhead">Vrsta termina</h2>
           <select id="kindSel">
             <option value="normal">Navaden termin</option>
             <option value="friendly">🤝 Prijateljska tekma</option>
@@ -430,8 +503,8 @@
         </div>
 
         <!-- zaključek termina -->
-        <div class="card">
-          <h2>Zaključek termina</h2>
+        <div class="card fold" id="admClose">
+          <h2 class="fhead">Zaključek termina</h2>
           <div id="resNone" class="tag">Termin lahko zaključiš na dan tekme ali kasneje, ko so ekipe razporejene.</div>
           <div id="resWrap" style="display:none">
             <select id="resSel"></select>
@@ -478,8 +551,8 @@
         </div>
 
         <!-- vpis preteklega termina -->
-        <div class="card span2" id="pastCard">
-          <h2>📅 Vpis preteklega termina</h2>
+        <div class="card span2 fold" id="pastCard">
+          <h2 class="fhead">📅 Vpis preteklega termina</h2>
           <div class="tag" style="margin-bottom:12px">Za termin, ki je bil odigran, preden je bila stran v uporabi (ali če rezultata nisi vpisal pravočasno). Izberi datum, označi, kdo je igral in v kateri ekipi, vpiši rezultat in shrani. Termin gre naravnost v zgodovino in se šteje v lestvico in grafe. Prijave za naslednji petek se ne spremenijo.</div>
           <div class="pastform">
             <label><span class="tag">Datum termina</span><input type="date" id="pastDate"></label>
@@ -523,8 +596,8 @@
         </div>
 
         <!-- igralci -->
-        <div class="card span2">
-          <h2>Igralci</h2>
+        <div class="card span2 fold" id="admPlayers">
+          <h2 class="fhead">Igralci</h2>
           <div class="inline wrapit" style="max-width:760px">
             <input type="text" id="newName" maxlength="40" placeholder="Ime in priimek novega igralca" style="flex:1 1 260px;width:auto">
             <label class="tag" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="newGk"> Vratar 🧤</label>
@@ -837,6 +910,11 @@ function render(){
   const yes = pl.filter(p => p.status === 1).length;
   const no  = pl.filter(p => p.status === 0).length;
   $('cYes').textContent = yes; $('cNo').textContent = no; $('cNone').textContent = pl.length - yes - no;
+  const going = pl.filter(p => p.status === 1);
+  $('goingList').innerHTML = cx ? '' : going.length
+    ? '<div class="gh">Pridejo (' + going.length + '):</div><div class="gw">'
+      + going.map(p => `<span class="gchip${p.gk ? ' gk' : ''}${p.guest ? ' guest' : ''}">${nameOf(p)}</span>`).join('') + '</div>'
+    : '<div class="gh">Prihoda še ni potrdil nihče.</div>';
 
   $('friendlyInfo').style.display = (fr && !cx) ? 'block' : 'none';
   if(fr && !cx){
@@ -904,6 +982,7 @@ function render(){
   $('admIcoLock').style.display = isAdm ? 'none' : ''; $('admIcoOk').style.display = isAdm ? '' : 'none';
   $('admLbl').textContent = isAdm ? 'Administrator ✓' : 'Administrator';
   $('adminForm').hidden = isAdm; $('adminMenu').hidden = !isAdm;
+  renderProposals();
   $('adminPanel').style.display = isAdm ? 'block' : 'none';
   if(isAdm){
     syncKind();
@@ -1095,17 +1174,21 @@ function syncDraft(){
   }
 }
 
-function moveTo(id, zone, beforeId){
-  draft.beli = draft.beli.filter(x => x !== id);
-  draft.crni = draft.crni.filter(x => x !== id);
+// ctx: 'a' = administratorjevo razporejanje, 'p' = predlog igralca
+function moveTo(id, zone, beforeId, ctx){
+  const d = ctx === 'p' ? pdraft : draft;
+  d.beli = d.beli.filter(x => x !== id);
+  d.crni = d.crni.filter(x => x !== id);
   if(zone === 'beli' || zone === 'crni'){
-    const arr = draft[zone];
+    const arr = d[zone];
     const i = (beforeId !== null && beforeId !== undefined) ? arr.indexOf(beforeId) : -1;
     if(i >= 0) arr.splice(i, 0, id); else arr.push(id);
   }
-  draftDirty = true;
-  renderDraft();
+  if(ctx === 'p'){ pdraftDirty = true; renderPropDraft(); }
+  else { draftDirty = true; renderDraft(); }
 }
+const ctxOf = el => (el && el.closest('#propArea')) ? 'p' : 'a';
+const rerender = ctx => ctx === 'p' ? renderPropDraft() : renderDraft();
 
 function chipHtml(id){
   const p = state.players.find(x => x.id === id);
@@ -1169,7 +1252,7 @@ function onDown(e){
   if(e.pointerType === 'mouse' && e.button !== 0) return;
   if(e.pointerType !== 'mouse' && !e.target.closest('.grip')) return;   // na telefonu vlečeš za ⠿
   if(e.pointerType === 'mouse') e.preventDefault();
-  drag = { id: +chip.dataset.id, chip, x: e.clientX, y: e.clientY, active: false, ghost: null };
+  drag = { id: +chip.dataset.id, chip, x: e.clientX, y: e.clientY, active: false, ghost: null, ctx: ctxOf(chip) };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onCancel);
@@ -1208,7 +1291,7 @@ function onUp(e){
   if(drag.active){
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const z = el ? el.closest('.zone') : null;
-    if(z){
+    if(z && ctxOf(z) === drag.ctx){
       zone = z.dataset.zone;
       const c = el.closest('.chip');
       if(c && +c.dataset.id !== drag.id) beforeId = +c.dataset.id;
@@ -1216,10 +1299,73 @@ function onUp(e){
   }
   const d = endDrag();
   if(d && d.active){
-    if(zone) moveTo(d.id, zone, beforeId); else renderDraft();
+    if(zone) moveTo(d.id, zone, beforeId, d.ctx); else rerender(d.ctx);
   }
 }
-function onCancel(){ const d = endDrag(); if(d && d.active) renderDraft(); }
+function onCancel(){ const d = endDrag(); if(d && d.active) rerender(d.ctx); }
+
+// ---------------------------------------------------------------- predlogi ekip
+let pdraft = { beli: [], crni: [] };
+let pdraftDirty = false;
+const ME_KEY = 'sdsa-me';
+function propPool(){ return state.players.filter(p => isAllowed(p) && p.status === 1); }
+function renderPropDraft(){
+  if(!state) return;
+  const ids = new Set(propPool().map(p => p.id));
+  pdraft.crni = pdraft.crni.filter(id => ids.has(id));
+  pdraft.beli = pdraft.beli.filter(id => ids.has(id));
+  const inTeam = new Set([...pdraft.crni, ...pdraft.beli]);
+  const pool = [...ids].filter(id => !inTeam.has(id));
+  const empty = txt => `<div class="empty">${txt}</div>`;
+  $('propArea').innerHTML = pool.length + inTeam.size === 0
+    ? '<div class="pending">Prihoda še ni potrdil nihče, zato ekip še ne moreš predlagati.</div>'
+    : `<div class="draft">
+      <div><div class="zone pool" data-zone="pool">
+        <div class="zh">Pridejo, brez ekipe (${pool.length})</div>
+        ${pool.map(chipHtml).join('') || empty('Vsi so razporejeni')}
+      </div></div>
+      <div class="tbl">
+        <div class="zone crni" data-zone="crni"><div class="zh">⚫ Črni (${pdraft.crni.length})</div>${pdraft.crni.map(chipHtml).join('') || empty('Povleci sem')}</div>
+        <div class="zone beli" data-zone="beli"><div class="zh">⚪ Beli (${pdraft.beli.length})</div>${pdraft.beli.map(chipHtml).join('') || empty('Povleci sem')}</div>
+      </div>
+    </div>`;
+}
+function renderProposals(){
+  const fr = state.kind === 'friendly', cx = !!state.cancelled;
+  $('propCard').style.display = (fr || cx) ? 'none' : 'block';
+  if(fr || cx) return;
+  const isAdm = state.is_admin;
+  const byId = {}; state.players.forEach(p => { byId[p.id] = p; });
+  const nm = id => byId[id] ? nameOf(byId[id]) : '?';
+  const props = state.proposals || [];
+  const badge = { pending: '<span class="badge">čaka</span>', accepted: '<span class="badge ok">potrjen</span>', rejected: '<span class="badge no">zavrnjen</span>' };
+  const when = t => t ? new Date(t).toLocaleString('sl-SI', { timeZone: 'Europe/Ljubljana', weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  $('propList').innerHTML = props.length ? '<div class="props">' + props.map(x => `
+    <div class="prop ${x.status}">
+      <div class="ph"><b>${esc(x.author)}</b><span class="tag">${when(x.created_at)} ${badge[x.status] || ''}</span></div>
+      <div class="pt">
+        <div class="c"><div class="lab">⚫ Črni (${x.crni.length})</div>${x.crni.map(nm).join('<br>')}</div>
+        <div class="b"><div class="lab">⚪ Beli (${x.beli.length})</div>${x.beli.map(nm).join('<br>')}</div>
+      </div>
+      ${isAdm && x.status !== 'accepted' ? `<div class="inline wrapit" style="margin-top:10px">
+        <button class="sm primary" data-pacc="${x.id}">✓ Potrdi</button>
+        ${x.status === 'pending' ? `<button class="sm warn" data-prej="${x.id}">✕ Zavrni</button>` : ''}</div>` : ''}
+    </div>`).join('') + '</div>'
+    : '<div class="tag" style="margin-bottom:6px">Za ta termin še ni predlogov.</div>';
+  $('propForm').style.display = isAdm ? 'none' : 'block';
+  if(!isAdm){
+    const regs = state.players.filter(p => !p.guest);
+    const sel = $('propAuthor');
+    const cur = sel.value || (function(){ try{ return localStorage.getItem(ME_KEY) || ''; }catch(e){ return ''; } })();
+    const sig = regs.map(p => p.id + p.name).join('|');
+    if(sel.dataset.sig !== sig){
+      sel.innerHTML = '<option value="">– izberi svoje ime –</option>' + regs.map(p => `<option>${esc(p.name)}</option>`).join('');
+      sel.dataset.sig = sig;
+    }
+    sel.value = regs.some(p => p.name === cur) ? cur : '';
+    if(!isDragging()) renderPropDraft();
+  }
+}
 
 // ---------------------------------------------------------------- prikaz: zgodovina
 function typeSuffix(x){
@@ -1383,35 +1529,24 @@ function renderAttTable(totalAll){
 function showChart(){
   const v = $('chartSel').value;
   ['trend', 'win', 'att'].forEach(x => { $('card-' + x).style.display = x === v ? 'block' : 'none'; });
+  if(v === 'trend' && trend) renderTrend();
 }
+let resizeT = null;
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if(trend && tab === 'zgodovina') renderTrend(); }, 200); });
 // Najmanjša prisotnost za uvrstitev na grafe odstotka zmag (0.4 = 40 %).
 // Šteje se samo prisotnost na navadnih terminih z rezultatom.
 const MIN_ATT = 0.4;
 
-// Stolpčni graf v SVG: items = [{name, value, label, gk, tip}], o = {max, step, unit}
+// Vodoravni stolpci (ime levo, zato je vedno vidno): items = [{name, value, label, gk, tip}], o = {max, step, unit}
 function barChart(items, o){
-  const n = items.length;
-  const slot = 58, padL = 50, padR = 14, padT = 26, padB = 96, H = 380;
-  const W = Math.max(340, padL + padR + n * slot);
-  const ph = H - padT - padB;
-  const y = v => padT + ph - (v / o.max) * ph;
-  const inner = W - padL - padR;
-  let g = '';
-  for(let v = 0; v <= o.max + 1e-9; v += o.step){
-    g += `<line class="gl" x1="${padL}" x2="${W - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>`
-       + `<text class="ax" x="${padL - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v}${o.unit}</text>`;
-  }
-  g += `<line class="axl" x1="${padL}" x2="${W - padR}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>`;
-  const bw = Math.min(40, inner / n * 0.62);
-  items.forEach((it, i) => {
-    const cx = padL + inner / n * (i + 0.5);
-    const top = y(it.value);
-    const h = Math.max(0, y(0) - top);
-    g += `<rect class="bar${it.gk ? ' gk' : ''}" x="${(cx - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4"><title>${esc(it.tip)}</title></rect>`
-       + `<text class="val" x="${cx.toFixed(1)}" y="${(top - 6).toFixed(1)}" text-anchor="middle">${esc(it.label)}</text>`
-       + `<text class="ax" transform="translate(${cx.toFixed(1)},${y(0) + 16}) rotate(-40)" text-anchor="end">${esc(it.name)}</text>`;
-  });
-  return `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 640)}px;width:100%;max-height:520px" role="img">${g}</svg>`;
+  const rows = items.map(it => {
+    const w = Math.max(0, Math.min(100, it.value / o.max * 100));
+    return `<span class="hn${it.gk ? ' gk' : ''}" title="${esc(it.tip)}">${it.gk ? '🧤 ' : ''}${esc(it.name)}</span>`
+         + `<span class="ht" title="${esc(it.tip)}"><i class="${it.gk ? 'gk' : ''}" style="width:${w.toFixed(1)}%"></i></span>`
+         + `<span class="hv">${esc(it.label)}</span>`;
+  }).join('');
+  return `<div class="hbars" role="img">${rows}</div>`
+       + `<div class="hscale"><span></span><span><span>0${o.unit}</span><span>${o.max}${o.unit}</span></span><span></span></div>`;
 }
 
 function renderCharts(){
@@ -1510,16 +1645,18 @@ function renderTrend(){
   const slot = 70, padL = 50, padT = 22, padB = 50, H = 400;
   const maxLen = Math.max(...series.map(s => s.name.length));
   const padR = Math.min(170, Math.max(80, Math.round(maxLen * 8 + 28)));
-  const span = Math.max(420, (total - 1) * slot);
+  const avail = (boxEl.clientWidth || 0) - padL - padR;
+  const span = Math.max(Math.min(420, (total - 1) * slot + 160), (total - 1) * slot, avail);
   const W = padL + span + padR;
   const ph = H - padT - padB;
   const X = idx => padL + (total === 1 ? span / 2 : idx / (total - 1) * span);
   const Y = v => padT + ph - v / 100 * ph;
 
   let g = '';
+  let yax = '';
   [0, 25, 50, 75, 100].forEach(v => {
-    g += `<line class="gl" x1="${padL}" x2="${padL + span}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`
-       + `<text class="ax" x="${padL - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v} %</text>`;
+    g += `<line class="gl" x1="${padL}" x2="${padL + span}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`;
+    yax += `<text class="ax" x="${padL - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v} %</text>`;
   });
   g += `<line class="axl" x1="${padL}" x2="${padL + span}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`;
   const every = total <= 14 ? 1 : Math.ceil(total / 14);
@@ -1568,7 +1705,10 @@ function renderTrend(){
        + dots + lead
        + `<text class="lbl" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" fill="${s.color}">${esc(s.name)}</text></g>`;
   });
-  boxEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 640)}px;width:100%;height:auto" role="img">${g}</svg>`;
+  // os z odstotki ostane levo, ko na telefonu drsiš v desno
+  boxEl.innerHTML = `<div class="tchart">`
+    + `<svg class="yax" width="${padL}" height="${H}" viewBox="0 0 ${padL} ${H}" aria-hidden="true">${yax}</svg>`
+    + `<svg width="${W - padL}" height="${H}" viewBox="${padL} 0 ${W - padL} ${H}" role="img">${g}</svg></div>`;
 
   const byLast = [...series].sort((a, b) => b.last.pct - a.last.pct || b.last.g - a.last.g || a.name.localeCompare(b.name, 'sl'));
   legEl.innerHTML = byLast.map(s => `
@@ -2124,6 +2264,68 @@ if(window.SDSA_DEMO){
     await load(); showTab(tab); showError('Predogled ponastavljen.', true);
   });
 }
+
+// ---------------------------------------------------------------- predlogi: dejanja
+$('propArea').addEventListener('pointerdown', onDown);
+$('propArea').addEventListener('click', e => {
+  const b = e.target.closest('.mv'); if(!b) return;
+  const id = +b.closest('.chip').dataset.id, from = b.closest('.zone').dataset.zone;
+  const dest = from === 'beli' ? 'crni' : from === 'crni' ? 'beli' : (pdraft.beli.length < pdraft.crni.length ? 'beli' : 'crni');
+  moveTo(id, dest, null, 'p');
+});
+$('propAuthor').addEventListener('change', () => { try{ localStorage.setItem(ME_KEY, $('propAuthor').value); }catch(e){} });
+$('propRandom').addEventListener('click', () => {
+  const coming = propPool();
+  if(coming.length < 2){ showError('Za predlog morata prihod potrditi vsaj dva igralca.'); return; }
+  const r = randomSplit(coming);
+  pdraft.beli = r.beli; pdraft.crni = r.crni; pdraftDirty = true;
+  renderPropDraft();
+});
+$('propSend').addEventListener('click', async () => {
+  const author = $('propAuthor').value;
+  if(!author){ showError('Najprej izberi svoje ime (Predlaga).'); $('propAuthor').focus(); return; }
+  if(!pdraft.crni.length || !pdraft.beli.length){ showError('V obeh ekipah mora biti vsaj en igralec.'); return; }
+  const { error } = await api.rpc('propose_teams', { p_author: author, p_crni: pdraft.crni, p_beli: pdraft.beli });
+  if(error){ showError(error.message); return; }
+  pdraftDirty = false;
+  showError('Predlog je poslan ✅ Administrator ga bo pregledal.', true);
+  await load();
+});
+$('propList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const acc = b.dataset.pacc, rej = b.dataset.prej;
+  if(acc){
+    const x = (state.proposals || []).find(p => p.id === +acc);
+    if(!await ask('Potrdim predlog, ki ga je dal ' + (x ? x.author : '') + '?\n\nEkipe se nastavijo po tem predlogu. Objaviš jih z gumbom Objavi ekipe v razdelku Razporejanje ekip.', 'Potrdi')) return;
+    draftDirty = false;
+    if(await rpc('admin_decide_proposal', { p_password: adminPw, p_id: +acc, p_accept: true })) showError('Predlog potrjen ✅ Ekipe so nastavljene, objavi jih, ko bo vse prav.', true);
+  } else if(rej){
+    if(await rpc('admin_decide_proposal', { p_password: adminPw, p_id: +rej, p_accept: false })) showError('Predlog zavrnjen.', true);
+  }
+});
+
+// ---------------------------------------------------------------- razdelki: odpri / zapri
+const FOLD_KEY = 'sdsa-fold';
+let foldState = {};
+try{ foldState = JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; }catch(e){ foldState = {}; }
+function setFold(card, closed){
+  card.classList.toggle('closed', closed);
+  foldState[card.id] = closed;
+  try{ localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); }catch(e){}
+}
+document.querySelectorAll('.fold').forEach(c => { if(foldState[c.id]) c.classList.add('closed'); });
+document.addEventListener('click', e => {
+  const h = e.target.closest('.fhead');
+  if(h && !e.target.closest('button,a,input,select,label')){
+    const c = h.closest('.fold'); if(c) setFold(c, !c.classList.contains('closed'));
+    return;
+  }
+  const b = e.target.closest('[data-fold-all]');
+  if(b){
+    const view = b.closest('.view');
+    view.querySelectorAll('.fold').forEach(c => setFold(c, b.dataset.foldAll === 'close'));
+  }
+});
 
 // ---------------------------------------------------------------- zagon
 function busy(){

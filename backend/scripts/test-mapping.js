@@ -55,6 +55,8 @@ assert.equal(gid, 3);
 const pid = await call("admin_add_player", A({ p_name: "Luka", p_gk: false }));
 assert.equal(pid, 4);
 await call("set_attendance", { p_player: 4, p_status: 0 });
+await call("propose_teams", { p_author: "Nal Aplinc", p_crni: [1], p_beli: [2, 3] });
+assert.equal(mem.termini[0].predlogi.length, 1);
 await call("admin_set_teams", A({ p_crni: [1, 4], p_beli: [2, 3] }));
 await call("admin_set_published", A({ p_published: true }));
 clock = Date.parse("2026-11-27T20:00:00Z");
@@ -68,11 +70,11 @@ assert.deepEqual(h[0].beli, ["Žiga Mravljak", "Peter (gost)"]);
 const s = await call("get_stats", {});
 assert.equal(s.players.find(p => p.id === 1).w, 1);
 assert.equal(s.players.find(p => p.id === 2).l, 1);
-assert.equal((await call("get_log", {})).length, 8);
+assert.equal((await call("get_log", {})).length, 9);
 assert.equal(mem.termini.length, 1);
 assert.equal(mem.termini[0].goliCrni, 4);
 assert.equal(mem.igralci.length, 3);
-assert.equal(mem.stevci[0].vrednost, 5);
+assert.equal(mem.stevci[0].vrednost, 6);
 
 // pretvorba tja in nazaj ne izgubi ničesar
 const t0 = M.terminToEngine(mem.termini[0]);
