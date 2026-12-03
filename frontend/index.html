@@ -66,18 +66,22 @@
   .ibtn svg{width:20px;height:20px;flex:none}
   .ibtn.on{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
   .ibtn.adm{border-color:var(--blue-hi);color:var(--blue-hi)}
+  .ibtn.pon{border-color:var(--yes);color:var(--yes)}
+  #btnPush .lbl{display:none}
+  #pushPop select{width:100%;margin-top:4px}
+  #pushPop .inline{display:flex;gap:8px;flex-wrap:wrap}
   .pop{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:min(340px,calc(100vw - 32px));background:var(--card);
        border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 16px 40px #000b}
   .pop h3{margin:0 0 10px;font-size:1.25rem}
   @media (max-width:700px){
     .top{gap:14px;padding-top:14px}
     .top img{width:64px;height:64px}
-    .brand{padding-right:104px}
+    .brand{padding-right:140px}
     .brand h1{font-size:2rem}
     .next{text-align:left;flex-basis:100%}
     .next .date{font-size:1.5rem}
     .corner{position:absolute;top:14px;right:0}
-    .ibtn{padding:10px 11px}
+    .ibtn{padding:10px 9px}
     .ibtn .lbl{display:none}
   }
   .demo{background:#1c2c10;border:1px dashed #6b8a2a;color:#d9ecb0;border-radius:12px;padding:10px 14px;margin:6px 0 4px;
@@ -214,10 +218,10 @@
   .going{margin-top:14px}
   .going .gh{font-size:.85rem;color:var(--muted);margin-bottom:6px}
   .going .gw{display:flex;flex-wrap:wrap;gap:6px}
-  .gchip{font-size:.95rem;padding:4px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:600;white-space:nowrap}
-  .gchip.gk{color:var(--gk);border-color:#7a5310}
-  .gchip.guest{font-weight:500;color:var(--muted)}
-  @media (max-width:600px){ .going .gw{gap:4px} .gchip{font-size:.8rem;padding:2px 8px} }
+  .gchip{font-size:.95rem;padding:4px 11px;border-radius:999px;background:#123a24;border:1px solid var(--yes);color:#bbf7d0;font-weight:600;white-space:nowrap}
+  .gchip.gk{border-color:var(--gk);border-width:2px;padding:3px 10px}
+  .gchip.guest{font-weight:500;border-style:dashed}
+  @media (max-width:600px){ .going .gw{gap:4px} .gchip{font-size:.8rem;padding:2px 8px} .gchip.gk{padding:1px 7px} }
 
   /* razdelki, ki se odprejo in zaprejo */
   .foldbar{display:flex;justify-content:flex-end;gap:8px;margin:-4px 0 12px}
@@ -346,6 +350,23 @@
       <div class="meta" id="whenMeta"></div>
     </div>
     <div class="corner">
+      <button class="ibtn" id="btnPush" title="Obvestila na telefon" aria-label="Obvestila" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="lbl">Obvestila</span>
+      </button>
+      <div class="pop" id="pushPop" hidden>
+        <h3>Obvestila na telefon</h3>
+        <div class="tag" id="pushInfo"></div>
+        <div id="pushForm" hidden>
+          <div class="tag" style="margin:12px 0 0">Kdo si? Izbere se samo, ko se prvič prijaviš. Opomnik dobiš le, če se še nisi odločil.</div>
+          <select id="pushWho"><option value="">— izberi svoje ime —</option></select>
+          <div class="inline" style="margin-top:12px">
+            <button class="primary" id="btnPushOn">Vklopi obvestila</button>
+            <button id="btnPushTest" hidden>Preizkusi</button>
+            <button class="warn" id="btnPushOff" hidden>Izklopi obvestila</button>
+          </div>
+        </div>
+      </div>
       <button class="ibtn" id="t-spremembe" data-tab="spremembe" title="Zadnje spremembe" aria-label="Spremembe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
         <span class="lbl">Spremembe</span>
@@ -375,6 +396,12 @@
     </div>
   </header>
   <div class="demo" id="demoBar" hidden></div>
+  <div class="install" id="pushBar" hidden>
+    <img src="icon-192.png" alt="">
+    <div class="txt"><b>🔔 Vklopi obvestila</b><span>Opomnik za prijavo v torek in četrtek ter povabilo, da predlagaš ekipe v petek. Izklopiš jih kadarkoli z zvončkom zgoraj.</span></div>
+    <button class="primary" id="btnPushBar">Vklopi</button>
+    <button class="close" id="btnPushBarClose" aria-label="Ne zdaj">×</button>
+  </div>
   <div class="install" id="installBar" hidden>
     <img src="icon-192.png" alt="">
     <div class="txt" id="installTxt"></div>
@@ -755,7 +782,8 @@ let presChecked = new Set();  // označeni prisotni
 
 const TABS = ['prijave', 'ekipe', 'zgodovina', 'spremembe'];
 const SUBS = ['termini', 'lestvica', 'grafi'];
-let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'prijave';
+const openProp = location.hash === '#predlogi';   // klik na obvestilo »Predlagaj ekipo«
+let tab = openProp ? 'ekipe' : TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'prijave';
 let sub = 'termini';
 
 let errT = null;
@@ -829,6 +857,7 @@ function showSub(s){
 }
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
+  if(h === 'predlogi'){ goPredlogi(); return; }
   if(TABS.includes(h) && h !== tab) showTab(h);
 });
 
@@ -2013,6 +2042,7 @@ $('players').addEventListener('click', async e => {
   const what = want === 1 ? 'PRIDE ✅' : want === 0 ? 'NE PRIDE ❌' : 'BREZ ODGOVORA (razveljavi prijavo)';
   if(!await ask(p.name + '\n\n' + what, want === 1 ? 'Da, pridem' : want === 0 ? 'Da, ne pridem' : 'Razveljavi')) return;
   rpc('set_attendance', { p_player: p.id, p_status: want, p_password: adminPw });
+  if(!adminPw) rememberMe(p);
 });
 
 // gost
@@ -2032,7 +2062,7 @@ function setPop(open){
   $('btnAdminOpen').setAttribute('aria-expanded', open ? 'true' : 'false');
   if(open && !(state && state.is_admin)) $('adminPwInput').focus();
 }
-$('btnAdminOpen').addEventListener('click', e => { e.stopPropagation(); setPop($('adminPop').hidden); });
+$('btnAdminOpen').addEventListener('click', e => { e.stopPropagation(); setPushPop(false); setPop($('adminPop').hidden); });
 $('adminPop').addEventListener('click', e => e.stopPropagation());
 document.addEventListener('click', () => { if(!$('adminPop').hidden) setPop(false); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('adminPop').hidden) setPop(false); });
@@ -2341,6 +2371,170 @@ setInterval(tick, 1000);
 setInterval(() => { if(!busy()) refresh(); }, 15000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && !isDragging() && !modalBusy) refresh(); });
 
+// ---------------------------------------------------------------- obvestila na telefon (Web Push)
+// skoči na Ekipe → Predlogi ekip (klik na petkovo obvestilo)
+function goPredlogi(){
+  showTab('ekipe');
+  let n = 0;
+  const go = () => {
+    const c = $('propCard');
+    if(!state && n++ < 300){ setTimeout(go, 200); return; }
+    if(c.classList.contains('closed')) setFold(c, false);
+    if(c.style.display !== 'none') setTimeout(() => c.scrollIntoView({ behavior:'smooth', block:'start' }), 150);
+  };
+  go();
+}
+const ME_ID_KEY = 'sdsa-me-id';
+const pushOk = !window.SDSA_DEMO && /^https?:$/.test(location.protocol) &&
+  'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let pushSub = null;
+
+async function pushCall(path, body){
+  try{
+    const r = await fetch(API_BASE + '/api/push/' + path, body === undefined ? {} :
+      { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+    let b = null; try{ b = await r.json(); }catch(e){}
+    if(!r.ok || !b || b.error) return { data:null, error:{ message:(b && b.error && b.error.message) || ('Napaka ' + r.status) } };
+    return { data:b.data, error:null };
+  }catch(e){ return { data:null, error:{ message:'Ni povezave s strežnikom.' } }; }
+}
+async function swReg(){
+  await navigator.serviceWorker.register('sw.js');
+  return navigator.serviceWorker.ready;
+}
+function b64u(s){
+  const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+}
+const pushWho = () => { const v = $('pushWho').value; return v ? +v : null; };
+function setPushPop(open){
+  $('pushPop').hidden = !open;
+  $('btnPush').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open) renderPush();
+}
+function renderPush(){
+  $('btnPush').classList.toggle('pon', !!pushSub);
+  const later = +(lsGet('sdsa-push-later') || 0);
+  $('pushBar').hidden = !(pushOk && !pushSub && Notification.permission === 'default' &&
+    lsGet('sdsa-push-off') !== '1' && Date.now() - later > 3 * 86400000);
+  const info = $('pushInfo'), form = $('pushForm');
+  const when = 'Opomnik pride v torek ob 18:00 in v četrtek ob 17:00, v petek ob 18:00 pa povabilo, da predlagaš ekipe.';
+  form.hidden = true;
+  if(window.SDSA_DEMO){ info.textContent = 'V predogledu obvestila ne delujejo. ' + when; return; }
+  if(!pushOk){
+    info.textContent = isIOS && !isStandalone
+      ? 'Na iPhonu obvestila delujejo samo v aplikaciji na začetnem zaslonu: v Safariju tapni Deli → Dodaj na začetni zaslon, odpri aplikacijo z ikone in tukaj vklopi obvestila.'
+      : 'Ta brskalnik ne podpira obvestil. Poskusi s Chromom ali z aplikacijo na začetnem zaslonu.';
+    return;
+  }
+  if(Notification.permission === 'denied'){
+    info.textContent = 'Obvestila so za to stran izklopljena v nastavitvah telefona ali brskalnika. Tam jih dovoli in poskusi znova.';
+    return;
+  }
+  form.hidden = false;
+  info.textContent = pushSub ? 'Obvestila so vklopljena ✅ ' + when : when;
+  // seznam igralcev
+  const sel = $('pushWho'), cur = sel.value || (() => { try{ return localStorage.getItem(ME_ID_KEY) || ''; }catch(e){ return ''; } })();
+  const list = (state && state.players) ? state.players.slice() : [];
+  sel.innerHTML = '<option value="">— izberi svoje ime —</option>' + list.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  let pick = list.some(p => String(p.id) === String(cur)) ? String(cur) : '';
+  if(!pick){
+    let me = ''; try{ me = localStorage.getItem(ME_KEY) || ''; }catch(e){}
+    const m = list.find(p => p.name === me); if(m) pick = String(m.id);
+  }
+  sel.value = pick;
+  $('btnPushOn').hidden = !!pushSub;
+  $('btnPushOff').hidden = $('btnPushTest').hidden = !pushSub;
+}
+async function pushSync(){
+  if(!pushOk) return;
+  try{
+    const reg = await navigator.serviceWorker.getRegistration();
+    pushSub = reg ? await reg.pushManager.getSubscription() : null;
+    if(!pushSub && Notification.permission === 'granted' && lsGet(PUSH_OFF_KEY) !== '1'){ await pushEnable(true); return; }
+    if(pushSub && Notification.permission === 'granted'){
+      let id = null; try{ id = localStorage.getItem(ME_ID_KEY); }catch(e){}
+      pushCall('subscribe', { subscription: pushSub.toJSON(), player: id ? +id : null });   // strežnik naj ve zanjo
+    }
+  }catch(e){ pushSub = null; }
+  renderPush();
+}
+$('btnPush').addEventListener('click', e => { e.stopPropagation(); setPop(false); setPushPop($('pushPop').hidden); });
+$('pushPop').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => { if(!$('pushPop').hidden) setPushPop(false); });
+$('pushWho').addEventListener('change', () => {
+  lsSet(ME_ID_KEY, $('pushWho').value || null);
+  if(pushSub) pushCall('subscribe', { subscription: pushSub.toJSON(), player: pushWho() });
+});
+const PUSH_OFF_KEY = 'sdsa-push-off', PUSH_LATER_KEY = 'sdsa-push-later';
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet = (k, v) => { try{ if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} };
+// kdo uporablja ta telefon: prvi igralec, ki se tukaj prijavi
+function rememberMe(p){
+  if(lsGet(ME_ID_KEY)) return;
+  lsSet(ME_ID_KEY, String(p.id));
+  if(!lsGet(ME_KEY)) lsSet(ME_KEY, p.name);
+  if(pushSub) pushCall('subscribe', { subscription: pushSub.toJSON(), player: p.id });
+}
+// vklop: quiet = brez sporočil (samodejno, ko je dovoljenje že dano)
+async function pushEnable(quiet){
+  try{
+    if(Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted'){
+      if(!quiet) showError('Obvestila niso dovoljena.');
+      return false;
+    }
+    const k = await pushCall('key');
+    if(k.error){ if(!quiet) showError('Obvestil ni mogoče vklopiti: ' + k.error.message); return false; }
+    const reg = await swReg();
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.data.key) });
+    const id = lsGet(ME_ID_KEY);
+    const r = await pushCall('subscribe', { subscription: sub.toJSON(), player: id ? +id : null });
+    if(r.error){ if(!quiet) showError('Obvestil ni mogoče vklopiti: ' + r.error.message); return false; }
+    pushSub = sub; lsSet(PUSH_OFF_KEY, null);
+    if(!quiet) showError('Obvestila so vklopljena ✅ Izklopiš jih z zvončkom desno zgoraj.', true);
+    return true;
+  }catch(e){
+    if(!quiet) showError('Obvestil ni mogoče vklopiti: ' + (e && e.message || e));
+    return false;
+  }finally{ renderPush(); }
+}
+$('btnPushOn').addEventListener('click', async () => {
+  lsSet(ME_ID_KEY, $('pushWho').value || null);
+  const b = $('btnPushOn'); b.disabled = true;
+  await pushEnable(false); b.disabled = false;
+});
+$('btnPushBar').addEventListener('click', async () => {
+  const b = $('btnPushBar'); b.disabled = true;
+  await pushEnable(false); b.disabled = false;
+});
+$('btnPushBarClose').addEventListener('click', () => { lsSet(PUSH_LATER_KEY, String(Date.now())); renderPush(); });
+$('btnPushOff').addEventListener('click', async () => {
+  if(!pushSub) return;
+  const ep = pushSub.endpoint;
+  try{ await pushSub.unsubscribe(); }catch(e){}
+  await pushCall('unsubscribe', { endpoint: ep });
+  lsSet(PUSH_OFF_KEY, '1');
+  pushSub = null; renderPush();
+  showError('Obvestila so izklopljena.', true);
+});
+$('btnPushTest').addEventListener('click', async () => {
+  if(!pushSub) return;
+  const r = await pushCall('test', { endpoint: pushSub.endpoint });
+  showError(r.error ? r.error.message : 'Preizkusno obvestilo je poslano. Prikaže se v nekaj sekundah.', !r.error);
+});
+if(pushOk){
+  navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data || {};
+    if(d.type !== 'open') return;
+    const h = new URL(d.url, location.href).hash.slice(1);
+    if(h === 'predlogi') goPredlogi(); else if(TABS.includes(h)) showTab(h);
+  });
+  window.addEventListener('load', pushSync);
+}
+
 // ---------------------------------------------------------------- aplikacija na telefonu (PWA)
 (function(){
   if(window.SDSA_DEMO || !/^https?:$/.test(location.protocol)) return;
@@ -2387,6 +2581,7 @@ showChart();
 showSub('termini');
 showTab(tab);
 load();
+if(openProp) goPredlogi();
 </script>
 </body>
 </html>

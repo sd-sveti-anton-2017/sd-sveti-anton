@@ -623,5 +623,5 @@
     };
   }
 
-  return { CONFIG, ApiError, engine, emptyDb, seedDb, localDate, addDays, currentDate, startMs, deadlineMs };
+  return { CONFIG, ApiError, engine, emptyDb, seedDb, localDate, addDays, currentDate, startMs, deadlineMs, localToUtc, weekdayOf };
 });

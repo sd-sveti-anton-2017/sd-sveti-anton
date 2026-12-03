@@ -7,13 +7,16 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node scripts/test-engine.cjs && node scripts/test-mapping.js"
+    "test": "node scripts/test-engine.cjs && node scripts/test-mapping.js && node scripts/test-past.cjs && node scripts/test-push.cjs"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
-    "mongoose": "^8.9.0"
+    "mongoose": "^8.9.0",
+    "web-push": "^3.6.7"
   }
 }

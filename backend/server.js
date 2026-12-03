@@ -3,6 +3,7 @@
  *
  *   POST /api/<ime>   telo: JSON s parametri  →  { data } ali { error: { message } }
  *   GET  /            preverjanje, ali strežnik teče
+ *   /api/push/...     obvestila na telefon (glej src/push.js); /api/push/cron naj kliče budilka (cron-job.org)
  *
  * Pravila (rok, prijave, ekipe, rezultati, lestvica) so v src/engine.cjs.
  */
@@ -12,6 +13,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import E from "./src/engine.cjs";
 import * as repo from "./src/repo.js";
+import * as push from "./src/push.js";
 
 const PORT = Number(process.env.PORT || 3000);
 const { MONGODB_URI, ADMIN_PASSWORD } = process.env;
@@ -63,6 +65,31 @@ app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (req, res) => res.json({ ok: true, app: "ŠD Sveti Anton", db: mongoose.connection.readyState === 1 }));
 
+// ---------------------------------------------------------------- obvestila (Web Push)
+const ok = (res, data) => res.json({ data: data === undefined ? true : data });
+const bad = (res, e) => res.status(400).json({ error: { message: e.message || String(e) } });
+
+app.get("/api/push/key", (req, res) => {
+  const key = push.publicKey();
+  if (!key) return res.status(503).json({ error: { message: "Obvestila še niso pripravljena." } });
+  ok(res, { key });
+});
+app.post("/api/push/subscribe", async (req, res) => {
+  try { await push.subscribe(req.body && req.body.subscription, req.body && req.body.player); ok(res); } catch (e) { bad(res, e); }
+});
+app.post("/api/push/unsubscribe", async (req, res) => {
+  try { await push.unsubscribe(req.body && req.body.endpoint); ok(res); } catch (e) { bad(res, e); }
+});
+app.post("/api/push/test", async (req, res) => {
+  try { await push.sendTest(req.body && req.body.endpoint); ok(res); } catch (e) { bad(res, e); }
+});
+// budilka: kliče jo cron-job.org vsakih 10 minut (tudi zbudi strežnik, ki na brezplačnem Renderju zaspi)
+let cronBusy = null;
+const checkDue = () => (cronBusy = cronBusy || push.runDue(repo.load).finally(() => { cronBusy = null; }));
+app.get("/api/push/cron", async (req, res) => {
+  try { ok(res, await checkDue()); } catch (e) { console.error("cron", e); res.status(500).json({ error: { message: "Napaka pri obvestilih." } }); }
+});
+
 app.post("/api/:name", async (req, res) => {
   const name = req.params.name;
   if (!engine.has(name)) return res.status(404).json({ error: { message: "Neznana zahteva." } });
@@ -87,6 +114,9 @@ app.post("/api/:name", async (req, res) => {
 mongoose.connect(MONGODB_URI, { dbName: process.env.MONGODB_DB || "sd_sveti_anton" })
   .then(async () => {
     await repo.ensureSeed(INITIAL_PLAYERS);
+    const site = FRONTEND_URL.find(u => /^https:\/\//.test(u)) || "https://sd-sveti-anton-frontend.vercel.app";
+    await push.init(process.env.VAPID_SUBJECT || site);
+    setInterval(() => checkDue().catch(e => console.error("obvestila", e.message)), 5 * 60 * 1000);
     app.listen(PORT, () => console.log("ŠD Sveti Anton backend teče na vratih " + PORT));
   })
   .catch(e => { console.error("Povezava z MongoDB ni uspela:", e.message); process.exit(1); });
