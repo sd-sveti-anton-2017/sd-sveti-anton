@@ -361,8 +361,7 @@
         <h3>Obvestila na telefon</h3>
         <div class="tag" id="pushInfo"></div>
         <div id="pushForm" hidden>
-          <div class="tag" style="margin:12px 0 0">Kdo si? Izbere se samo, ko se prvič prijaviš. Opomnik dobiš le, če se še nisi odločil.</div>
-          <select id="pushWho"><option value="">— izberi svoje ime —</option></select>
+          <div hidden><select id="pushWho"><option value="">— izberi svoje ime —</option></select></div>
           <div class="inline" style="margin-top:12px">
             <button class="primary" id="btnPushOn">Vklopi obvestila</button>
             <button id="btnPushTest" hidden>Preizkusi</button>
@@ -2524,7 +2523,6 @@ async function pushEnable(quiet){
   }finally{ renderPush(); }
 }
 $('btnPushOn').addEventListener('click', async () => {
-  lsSet(ME_ID_KEY, $('pushWho').value || null);
   const b = $('btnPushOn'); b.disabled = true;
   await pushEnable(false); b.disabled = false;
 });

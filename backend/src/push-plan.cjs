@@ -1,8 +1,8 @@
 /*
  * Kdaj in komu pošljemo obvestilo (brez povezave z bazo, da se da preizkusiti).
  *
- *   torek   18:00  »Petek, 5. 12. · termin …«   tistim, ki še niso odgovorili
- *   četrtek 17:00  »Jutri · termin …«            tistim, ki še niso odgovorili
+ *   torek   18:00  »Se še nisi vpisal …? Petek, 5. 12. · termin …«   vsem
+ *   četrtek 17:00  »Se še nisi vpisal …? Jutri · termin …«            vsem
  *   petek   18:00  »Predlagaj ekipo za termin«   vsem (klik odpre Ekipe → Predlogi ekip)
  *
  * Obvestilo gre ven, ko strežnik po tisti uri prvič preveri (vsakih nekaj minut),
@@ -12,7 +12,8 @@
 const E = require('./engine.cjs');
 
 const WINDOW_MS = 3 * 3600 * 1000;
-const PLACE = 'termin telovadnica Radlje ob 19:00. Označi, ali prideš ali ne.';
+const PLACE = 'termin telovadnica Radlje ob 19:00.';
+const ASK = 'Se še nisi vpisal za termin? Prijavi se zdaj😄';
 
 const SCHEDULE = [
   { type: 'torek',   weekday: 2, h: 18, mi: 0, daysToFriday: 3 },
@@ -23,9 +24,21 @@ const SCHEDULE = [
 const dm = date => { const [, m, d] = date.split('-').map(Number); return d + '. ' + m + '.'; };
 
 function message(type, friday) {
-  if (type === 'torek')   return { title: 'ŠD Sveti Anton', body: 'Petek, ' + dm(friday) + ' · ' + PLACE, url: '/#prijave' };
-  if (type === 'cetrtek') return { title: 'ŠD Sveti Anton', body: 'Jutri · ' + PLACE, url: '/#prijave' };
+  if (type === 'torek')   return { title: ASK, body: 'Petek, ' + dm(friday) + ' · ' + PLACE, url: '/#prijave' };
+  if (type === 'cetrtek') return { title: ASK, body: 'Jutri · ' + PLACE, url: '/#prijave' };
   return { title: 'Predlagaj ekipo za termin', body: 'Prijave so zaprte. Klikni in predlagaj, kako razdeliti ekipe.', url: '/#predlogi' };
+}
+
+/** Hitro preverjanje brez baze: oznaka obvestila, ki bi bilo zdaj na vrsti, ali null. */
+function windowKey(nowMs) {
+  const today = E.localDate(nowMs);
+  const wd = E.weekdayOf(today);
+  for (const r of SCHEDULE) {
+    if (r.weekday !== wd) continue;
+    const at = E.localToUtc(today, r.h, r.mi);
+    if (nowMs >= at && nowMs < at + WINDOW_MS) return 'push:' + E.addDays(today, r.daysToFriday) + ':' + r.type;
+  }
+  return null;
 }
 
 /**
@@ -61,4 +74,4 @@ function due(db, nowMs, opts) {
   return null;
 }
 
-module.exports = { due, message, SCHEDULE, WINDOW_MS };
+module.exports = { due, windowKey, message, SCHEDULE, WINDOW_MS };

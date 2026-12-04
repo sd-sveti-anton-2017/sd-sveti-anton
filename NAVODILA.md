@@ -99,3 +99,30 @@ npx serve frontend -l 5000
 ```
 
 in odpri `http://localhost:5000`.
+
+## Obvestila na telefon
+
+Aplikacija pošilja tri obvestila (čas v Sloveniji):
+
+- **torek ob 18:00**: »Se še nisi vpisal za termin? Prijavi se zdaj😄 Petek, 5. 12. · termin telovadnica Radlje ob 19:00.«
+- **četrtek ob 17:00**: enako, le da namesto datuma piše »Jutri«,
+- **petek ob 18:00**: »Predlagaj ekipo za termin«. Klik odpre zavihek Ekipe pri Predlogih ekip.
+
+Vsa obvestila dobijo vsi, ki imajo obvestila vklopljena (imena ni treba izbirati). Če termin odpade, se ne pošlje nič. Če bi želel, da opomnik v torek in četrtek dobijo samo tisti, ki se še niso vpisali, na Renderju dodaj spremenljivko `OPOMNIKI_SAMO_NEODLOCENI` = `1`.
+
+Vsak igralec obvestila vklopi sam: zvonček desno zgoraj → izbere svoje ime → **Vklopi obvestila**. Na Androidu deluje v Chromu ali v nameščeni aplikaciji. Na iPhonu (iOS 16.4 ali novejši) deluje samo v aplikaciji, dodani na začetni zaslon.
+
+Ključi za obvestila se ustvarijo sami ob prvem zagonu strežnika in so shranjeni v MongoDB (zbirka `nastavitve`), zato jih ni treba nastavljati.
+
+### Budilka (enkrat nastaviš, potem dela sama)
+
+Brezplačni Render po 15 minutah mirovanja zaspi in takrat ne more poslati obvestila. Zato ga budi brezplačna storitev cron-job.org:
+
+1. Odpri https://cron-job.org in ustvari brezplačen račun (Sign up).
+2. Klikni **Create cronjob**.
+3. Title: `SD Sveti Anton obvestila`.
+4. URL: `https://sd-sveti-anton-api-u7aa.onrender.com/api/push/cron`
+5. Execution schedule: **Every 10 minutes**.
+6. Klikni **Create**.
+
+Budilka vsakih 10 minut vpraša strežnik, ali je kakšno obvestilo na vrsti. Vsako obvestilo gre ven samo enkrat, zato večkratni klici ne škodijo. Hkrati strežnik ostane buden, zato se tudi stran odpre hitreje.

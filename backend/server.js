@@ -86,12 +86,18 @@ app.post("/api/push/test", async (req, res) => {
 // budilka: kliče jo cron-job.org vsakih 10 minut (tudi zbudi strežnik, ki na brezplačnem Renderju zaspi)
 let cronBusy = null;
 const checkDue = () => (cronBusy = cronBusy || push.runDue(repo.load).finally(() => { cronBusy = null; }));
+// preveri v ozadju (ob zagonu, vsako minuto in ob vsakem obisku strani); brez baze, če nič ni na vrsti
+const pokeDue = () => { checkDue().catch(e => console.error("obvestila", e.message)); };
+app.get("/api/push/status", async (req, res) => {
+  try { ok(res, await push.status()); } catch (e) { bad(res, e); }
+});
 app.get("/api/push/cron", async (req, res) => {
   try { ok(res, await checkDue()); } catch (e) { console.error("cron", e); res.status(500).json({ error: { message: "Napaka pri obvestilih." } }); }
 });
 
 app.post("/api/:name", async (req, res) => {
   const name = req.params.name;
+  if (name === "get_state") pokeDue();   // obisk zbudi strežnik → takoj pošlje, kar zamuja
   if (!engine.has(name)) return res.status(404).json({ error: { message: "Neznana zahteva." } });
   const params = req.body && typeof req.body === "object" ? req.body : {};
   if (params.p_password && tooMany(req.ip)) {
@@ -116,7 +122,7 @@ mongoose.connect(MONGODB_URI, { dbName: process.env.MONGODB_DB || "sd_sveti_anto
     await repo.ensureSeed(INITIAL_PLAYERS);
     const site = FRONTEND_URL.find(u => /^https:\/\//.test(u)) || "https://sd-sveti-anton-frontend.vercel.app";
     await push.init(process.env.VAPID_SUBJECT || site);
-    setInterval(() => checkDue().catch(e => console.error("obvestila", e.message)), 5 * 60 * 1000);
-    app.listen(PORT, () => console.log("ŠD Sveti Anton backend teče na vratih " + PORT));
+    setInterval(pokeDue, 60 * 1000);
+    app.listen(PORT, () => { console.log("ŠD Sveti Anton backend teče na vratih " + PORT); pokeDue(); });
   })
   .catch(e => { console.error("Povezava z MongoDB ni uspela:", e.message); process.exit(1); });

@@ -14,6 +14,7 @@ let d = P.due(db, at('2026-12-08', 18, 5));
 assert.strictEqual(d.type, 'torek');
 assert.strictEqual(d.key, 'push:2026-12-11:torek');
 assert.ok(d.body.startsWith('Petek, 11. 12. · termin telovadnica Radlje ob 19:00'), d.body);
+assert.strictEqual(d.title, 'Se še nisi vpisal za termin? Prijavi se zdaj😄');
 assert.deepStrictEqual([1, 2, 3, null, 99].map(d.wants), [false, false, true, true, true], 'samo brez odgovora');
 assert.deepStrictEqual([1, 2, 3].map(P.due(db, at('2026-12-08', 18, 5), { everyone: true }).wants), [true, true, true]);
 assert.strictEqual(P.due(db, at('2026-12-08', 21, 0)), null, 'po 3 urah nič');
