@@ -91,8 +91,11 @@ const pokeDue = () => { checkDue().catch(e => console.error("obvestila", e.messa
 app.get("/api/push/status", async (req, res) => {
   try { ok(res, await push.status()); } catch (e) { bad(res, e); }
 });
-app.get("/api/push/cron", async (req, res) => {
-  try { ok(res, await checkDue()); } catch (e) { console.error("cron", e); res.status(500).json({ error: { message: "Napaka pri obvestilih." } }); }
+// budilka dobi samo kratek "ok" (cron-job.org zavrne daljše odgovore); delo teče v ozadju, podrobnosti gredo v dnevnik (Render → Logs)
+app.all("/api/push/cron", (req, res) => {
+  res.set("Cache-Control", "no-store").type("text/plain").send("ok");
+  checkDue().then(r => { if (r && r.sent) console.log("cron", JSON.stringify(r).slice(0, 500)); })
+    .catch(e => console.error("cron", e && e.message));
 });
 
 app.post("/api/:name", async (req, res) => {
