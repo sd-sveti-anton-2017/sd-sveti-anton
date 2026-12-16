@@ -142,8 +142,18 @@
   .name.gk{color:var(--gk)}
   .dot{width:12px;height:12px;border-radius:50%;background:var(--gray);flex:none}
   .dot.y{background:var(--yes)} .dot.n{background:var(--no)} .dot.y.gk{background:var(--gk)}
+  /* obrazi igralcev: vsi okrogli in enako veliki; brez slike → začetnice */
+  .av{width:48px;height:48px;border-radius:50%;flex:none;object-fit:cover;background:var(--card2);border:3px solid var(--gray);
+      display:inline-flex;align-items:center;justify-content:center;font:700 1.05rem/1 var(--font-display);color:#fff;
+      letter-spacing:.02em;vertical-align:middle;user-select:none;-webkit-user-drag:none}
+  .av.ini{background:hsl(var(--h) 38% 30%)}
+  .av.y{border-color:var(--yes)} .av.n{border-color:var(--no)} .av.y.gk{border-color:var(--gk)}
+  .av.guest{border-style:dashed}
+  .av.md{width:34px;height:34px;border-width:2px;font-size:.85rem}
+  .av.sm{width:24px;height:24px;border-width:0;font-size:.68rem}
+  .row.off .av{filter:grayscale(1)}
   .row button{padding:10px 16px}
-  @media (max-width:520px){ .row{flex-wrap:wrap} .row .name{flex-basis:calc(100% - 24px)} .row button.yes,.row button.no{flex:1} }
+  @media (max-width:520px){ .row{flex-wrap:wrap} .row .name{flex-basis:calc(100% - 60px)} .row button.yes,.row button.no{flex:1} }
   button.yes.on{background:var(--yes);color:var(--yes-ink);font-weight:700}
   button.yes.on.gk{background:var(--gk);color:var(--gk-ink)}
   button.no.on{background:var(--no);color:var(--no-ink);font-weight:700}
@@ -161,6 +171,8 @@
   .team.opp{background:#2a2410;border:1px solid #6b5a1f}
   .team ul{margin:0;padding-left:22px;font-size:1.15rem;line-height:1.7}
   .team li.out{text-decoration:line-through;opacity:.55}
+  .team ul.faces,.fbox ul.faces{list-style:none;padding-left:0}
+  ul.faces li{display:flex;align-items:center;gap:10px;margin:4px 0;line-height:1.3}
   .team li.gk{color:var(--gk);font-weight:700}
   .team.beli li.gk{color:#b45309}
   .agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin-top:20px}
@@ -218,10 +230,10 @@
   .going{margin-top:14px}
   .going .gh{font-size:.85rem;color:var(--muted);margin-bottom:6px}
   .going .gw{display:flex;flex-wrap:wrap;gap:6px}
-  .gchip{font-size:.95rem;padding:4px 11px;border-radius:999px;background:#123a24;border:1px solid var(--yes);color:#bbf7d0;font-weight:600;white-space:nowrap}
-  .gchip.gk{border-color:var(--gk);border-width:2px;padding:3px 10px}
+  .gchip{display:inline-flex;align-items:center;gap:6px;font-size:.95rem;padding:3px 11px 3px 3px;border-radius:999px;background:#123a24;border:1px solid var(--yes);color:#bbf7d0;font-weight:600;white-space:nowrap}
+  .gchip.gk{border-color:var(--gk);border-width:2px;padding:2px 10px 2px 2px}
   .gchip.guest{font-weight:500;border-style:dashed}
-  @media (max-width:600px){ .going .gw{gap:4px} .gchip{font-size:.8rem;padding:2px 8px} .gchip.gk{padding:1px 7px} }
+  @media (max-width:600px){ .going .gw{gap:4px} .gchip{font-size:.8rem;padding:2px 8px 2px 2px;gap:4px} .gchip.gk{padding:1px 7px 1px 1px} .gchip .av.sm{width:20px;height:20px} }
 
   /* razdelki, ki se odprejo in zaprejo */
   .foldbar{display:flex;justify-content:flex-end;gap:8px;margin:-4px 0 12px}
@@ -727,6 +739,7 @@
 
 <!--DEMO-->
 <script src="config.js"></script>
+<script src="slike.js"></script>
 <script>
 // naslov backenda je v config.js
 const API_BASE = (window.SDSA_API_BASE || '').replace(/\/$/, '');
@@ -832,6 +845,24 @@ function fmtShort(d){
     { weekday:'short', day:'numeric', month:'numeric', year:'numeric' });
 }
 const nameOf = p => (p.gk ? '🧤 ' : '') + esc(p.name) + (p.guest ? ' (gost)' : '');
+
+// ---------------------------------------------------------------- obrazi (slike so v slike.js + mapa slike/)
+const normName = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const SLIKE = (() => { const m = {}, src = window.SDSA_SLIKE || {}; Object.keys(src).forEach(k => { m[normName(k)] = src[k]; }); return m; })();
+// URL obraza igralca (ali null) – uporabno tudi za kasnejše animacije
+function faceUrl(p){ return p && !p.guest ? (SLIKE[normName(p.name)] || null) : null; }
+function initials(name){
+  const w = String(name || '').trim().split(/\s+/).filter(Boolean);
+  return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
+}
+function nameHue(name){ let h = 0; for(const c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+// avatar(p, 'md') → okrogel obraz; razred y/n obarva obroč glede na prijavo
+function avatar(p, cls){
+  const c = 'av' + (cls ? ' ' + cls : '') + (p.gk ? ' gk' : '') + (p.guest ? ' guest' : '');
+  const u = faceUrl(p);
+  return u ? `<img class="${c}" src="${esc(u)}" alt="" loading="lazy" decoding="async" draggable="false">`
+           : `<span class="${c} ini" style="--h:${nameHue(p.name)}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+}
 const isAllowed = p => p.allowed !== false;
 
 // ---------------------------------------------------------------- zavihki
@@ -945,7 +976,7 @@ function render(){
   const going = pl.filter(p => p.status === 1);
   $('goingList').innerHTML = cx ? '' : going.length
     ? '<div class="gh">Pridejo (' + going.length + '):</div><div class="gw">'
-      + going.map(p => `<span class="gchip${p.gk ? ' gk' : ''}${p.guest ? ' guest' : ''}">${nameOf(p)}</span>`).join('') + '</div>'
+      + going.map(p => `<span class="gchip${p.gk ? ' gk' : ''}${p.guest ? ' guest' : ''}">${avatar(p, 'sm')}${nameOf(p)}</span>`).join('') + '</div>'
     : '<div class="gh">Prihoda še ni potrdil nihče.</div>';
 
   $('friendlyInfo').style.display = (fr && !cx) ? 'block' : 'none';
@@ -963,7 +994,7 @@ function render(){
     if(!isAllowed(p)){
       return `
       <div class="row off">
-        <span class="dot"></span>
+        ${avatar(p)}
         <span class="name">${nameOf(p)}</span>
         <span class="tag">Ni na seznamu</span>
       </div>`;
@@ -971,7 +1002,7 @@ function render(){
     if(p.guest){
       return `
       <div class="row">
-        <span class="dot y${gk}"></span>
+        ${avatar(p, 'y')}
         <span class="name${gk}">${nameOf(p)}</span>
         <button class="gdel" data-gid="${p.id}" title="Odstrani gosta" ${locked?'disabled':''}>🗑 Odstrani</button>
       </div>`;
@@ -979,7 +1010,7 @@ function render(){
     const none = p.status === null || p.status === undefined;
     return `
     <div class="row">
-      <span class="dot ${p.status===1?'y':p.status===0?'n':''}${gk}"></span>
+      ${avatar(p, p.status===1?'y':p.status===0?'n':'')}
       <span class="name${gk}">${nameOf(p)}</span>
       <button class="yes${gk} ${p.status===1?'on':''}" data-id="${p.id}" data-s="1" ${locked?'disabled':''}>Pridem</button>
       <button class="no ${p.status===0?'on':''}"  data-id="${p.id}" data-s="0" ${locked?'disabled':''}>Ne pridem</button>
@@ -995,16 +1026,16 @@ function render(){
     const going = ps.filter(p => isAllowed(p) && p.status === 1);
     $('teams').innerHTML = '<div class="fbox"><div>🤝 Prijateljska tekma proti <b>' + esc(state.opponent || '') + '</b></div>'
       + '<div class="tag" style="margin:8px 0 6px">Ekip ne razporejamo. Prijavljeni (' + going.length + '):</div>'
-      + (going.length ? '<ul>' + going.map(p => '<li>' + nameOf(p) + '</li>').join('') + '</ul>' : '<div class="tag">Še nihče.</div>')
+      + (going.length ? '<ul class="faces">' + going.map(p => '<li>' + avatar(p, 'md') + nameOf(p) + '</li>').join('') + '</ul>' : '<div class="tag">Še nihče.</div>')
       + '</div>';
   } else {
     const crni = ps.filter(p => p.team === 'crni');
     const beli = ps.filter(p => p.team === 'beli');
-    const li = p => `<li class="${p.status===0?'out':''}${p.gk?' gk':''}">${nameOf(p)}</li>`;
+    const li = p => `<li class="${p.status===0?'out':''}${p.gk?' gk':''}">${avatar(p, 'md')}<span>${nameOf(p)}</span></li>`;
     $('teams').innerHTML = state.teams_published
       ? `<div class="teams">
-           <div class="team crni"><h3>⚫ Črni (${crni.length})</h3><ul>${crni.map(li).join('')}</ul></div>
-           <div class="team beli"><h3>⚪ Beli (${beli.length})</h3><ul>${beli.map(li).join('')}</ul></div>
+           <div class="team crni"><h3>⚫ Črni (${crni.length})</h3><ul class="faces">${crni.map(li).join('')}</ul></div>
+           <div class="team beli"><h3>⚪ Beli (${beli.length})</h3><ul class="faces">${beli.map(li).join('')}</ul></div>
          </div>`
       : `<div class="pending">Ekipe še v nastajanju</div>`
         + (isAdm ? `<div class="tag" style="text-align:center">(Ti jih vidiš in razporejaš v administratorskem delu spodaj.)</div>` : '');
@@ -1029,6 +1060,7 @@ function render(){
 
     $('adminPlayers').innerHTML = ps.filter(p => !p.guest).map(p => `
       <div class="row">
+        ${avatar(p, 'md')}
         <span class="name${p.gk?' gk':''}">${nameOf(p)}</span>
         <button class="sm" data-gk="${p.id}">${p.gk ? 'Ni vratar' : '🧤 Vratar'}</button>
         <button class="sm warn" data-id="${p.id}">Odstrani</button>
@@ -1228,7 +1260,7 @@ function chipHtml(id){
   const cls = 'chip' + (p.gk ? ' gk' : '') + (p.status !== 1 ? ' away' : '');
   const title = p.status === 0 ? 'Ta igralec je odjavljen' : (p.status !== 1 ? 'Ta igralec še ni potrdil' : '');
   return `<div class="${cls}" data-id="${p.id}" title="${title}">
-    <span class="grip">⠿</span><span class="cn">${nameOf(p)}</span>
+    <span class="grip">⠿</span>${avatar(p, 'sm')}<span class="cn">${nameOf(p)}</span>
     <button class="mv" title="Prestavi v drugo ekipo">⇄</button></div>`;
 }
 
