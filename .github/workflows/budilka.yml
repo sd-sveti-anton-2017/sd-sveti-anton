@@ -1,0 +1,19 @@
+# Rezervna budilka: vsakih 10 minut zbudi strežnik na Renderju (poleg cron-job.org).
+# Če cron-job.org opravilo kdaj izklopi, obvestila še vedno gredo ven.
+name: Budilka
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  zbudi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pokliči /api/push/cron
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -m 90 --retry 3 --retry-delay 30 --retry-all-errors \
+            https://sd-sveti-anton-api-u7aa.onrender.com/api/push/cron || true)
+          echo "Odgovor strežnika: $code"
