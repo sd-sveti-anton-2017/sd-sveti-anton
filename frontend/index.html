@@ -152,6 +152,15 @@
   .av.md{width:34px;height:34px;border-width:2px;font-size:.85rem}
   .av.sm{width:24px;height:24px;border-width:0;font-size:.68rem}
   .row.off .av{filter:grayscale(1)}
+  img.av[data-big]{cursor:zoom-in}
+  .chip img.av[data-big]{cursor:inherit}
+  .lightbox{position:fixed;inset:0;z-index:60;background:#020611ee;display:flex;flex-direction:column;align-items:center;justify-content:center;
+            gap:12px;padding:20px;cursor:zoom-out}
+  .lightbox[hidden]{display:none}
+  .lightbox img{max-width:min(94vw,1100px);max-height:80vh;border-radius:14px;box-shadow:0 20px 60px #000c;object-fit:contain}
+  .lightbox .cap{font:700 1.5rem/1.2 var(--font-display);color:var(--text)}
+  .lightbox .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;font-size:1.4rem;padding:6px 14px}
+  @media (prefers-reduced-motion:no-preference){ .lightbox:not([hidden]) img{animation:pop .16s ease-out} }
   .row button{padding:10px 16px}
   @media (max-width:520px){ .row{flex-wrap:wrap} .row .name{flex-basis:calc(100% - 60px)} .row button.yes,.row button.no{flex:1} }
   button.yes.on{background:var(--yes);color:var(--yes-ink);font-weight:700}
@@ -727,6 +736,12 @@
   </section>
 </div>
 
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Slika igralca">
+  <button class="x" id="lightboxX" title="Zapri">✕</button>
+  <img id="lightboxImg" alt="">
+  <div class="cap" id="lightboxCap"></div>
+</div>
+
 <div class="modal" id="modal" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalMsg">
     <div class="msg" id="modalMsg"></div>
@@ -850,7 +865,10 @@ const nameOf = p => (p.gk ? '🧤 ' : '') + esc(p.name) + (p.guest ? ' (gost)' :
 const normName = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const SLIKE = (() => { const m = {}, src = window.SDSA_SLIKE || {}; Object.keys(src).forEach(k => { m[normName(k)] = src[k]; }); return m; })();
 // URL obraza igralca (ali null) – uporabno tudi za kasnejše animacije
-function faceUrl(p){ return p && !p.guest ? (SLIKE[normName(p.name)] || null) : null; }
+const slikaOf = p => (p && !p.guest && SLIKE[normName(p.name)]) || null;
+function faceUrl(p){ const x = slikaOf(p); return x ? (typeof x === 'string' ? x : x.obraz) : null; }
+// velika (originalna) slika; če je ni, kar obraz
+function bigUrl(p){ const x = slikaOf(p); return x ? (typeof x === 'string' ? x : (x.velika || x.obraz)) : null; }
 function initials(name){
   const w = String(name || '').trim().split(/\s+/).filter(Boolean);
   return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
@@ -860,7 +878,7 @@ function nameHue(name){ let h = 0; for(const c of String(name || '')) h = (h * 3
 function avatar(p, cls){
   const c = 'av' + (cls ? ' ' + cls : '') + (p.gk ? ' gk' : '') + (p.guest ? ' guest' : '');
   const u = faceUrl(p);
-  return u ? `<img class="${c}" src="${esc(u)}" alt="" loading="lazy" decoding="async" draggable="false">`
+  return u ? `<img class="${c}" src="${esc(u)}" alt="${esc(p.name)}" title="Klikni za večjo sliko" data-big="${esc(bigUrl(p))}" loading="lazy" decoding="async" draggable="false">`
            : `<span class="${c} ini" style="--h:${nameHue(p.name)}" aria-hidden="true">${esc(initials(p.name))}</span>`;
 }
 const isAllowed = p => p.allowed !== false;
@@ -2200,6 +2218,22 @@ $('adminPlayers').addEventListener('click', async e => {
   const ok = await rpc('admin_set_player_active', { p_password: adminPw, p_player: p.id, p_active: false });
   if(ok) showError(p.name + ' je odstranjen. Obnoviš ga lahko spodaj med odstranjenimi igralci.', true);
 });
+// klik na obraz → velika slika
+function openPhoto(src, name){
+  $('lightboxImg').src = src; $('lightboxImg').alt = name || '';
+  $('lightboxCap').textContent = name || '';
+  $('lightbox').hidden = false; modalBusy = true;
+}
+function closePhoto(){ if($('lightbox').hidden) return; $('lightbox').hidden = true; $('lightboxImg').removeAttribute('src'); modalBusy = false; }
+document.addEventListener('click', e => {
+  const im = e.target.closest && e.target.closest('img.av[data-big]');
+  if(!im || im.closest('.chip')) return;   // pri razporejanju ekip (vlečenje) se ne odpre
+  e.preventDefault(); e.stopPropagation();
+  openPhoto(im.dataset.big, im.alt);
+}, true);
+$('lightbox').addEventListener('click', closePhoto);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closePhoto(); });
+
 $('adminRemoved').addEventListener('click', async e => {
   const b = e.target.closest('button'); if(!b) return;
   const p = (state.removed || []).find(x => x.id === +b.dataset.id); if(!p) return;
